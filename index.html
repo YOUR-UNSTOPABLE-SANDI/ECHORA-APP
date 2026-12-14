@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2eb">
+    <meta name="description" content="Leave a thought. Receive an echo.">
+    <title>Echora — Leave a thought</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="config.js"></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="wordmark" href="#" aria-label="Echora home">ECHORA<span>.</span></a>
+      <p class="tagline">Leave a thought. Receive an echo.</p>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="intro-title">
+        <p class="eyebrow">A quiet place to be heard</p>
+        <h1 id="intro-title">Some thoughts are easier<br>to leave with a stranger.</h1>
+        <p class="intro-copy">Write what is on your mind. Someone you may never meet can leave a thoughtful response.</p>
+      </section>
+
+      <div id="connection-notice" class="notice" role="status" hidden></div>
+
+      <div class="workspace">
+        <section class="panel" aria-labelledby="compose-title">
+          <div class="panel-heading">
+            <span class="step">01</span>
+            <div>
+              <h2 id="compose-title">Leave a thought</h2>
+              <p>It stays anonymous. Your private code is the only way back to its replies.</p>
+            </div>
+          </div>
+          <form id="post-form">
+            <label class="sr-only" for="post-content">What would you like to share?</label>
+            <textarea id="post-content" name="content" maxlength="4000" required placeholder="What's on your mind?" rows="6"></textarea>
+            <div id="post-turnstile" class="turnstile-widget" hidden></div>
+            <div class="form-footer">
+              <span id="post-count" class="character-count">0 / 2000</span>
+              <button class="button button-primary" type="submit">Leave your thought <span aria-hidden="true">→</span></button>
+            </div>
+          </form>
+          <div id="post-result" class="result-card" role="status" hidden>
+            <h3>Your private access code</h3>
+            <p>Save this code somewhere safe. It will only be shown once.</p>
+            <div class="code-row">
+              <code id="access-code"></code>
+              <button id="copy-code" class="button button-secondary" type="button">Copy</button>
+            </div>
+          </div>
+          <p id="post-status" class="form-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel" aria-labelledby="respond-title">
+          <div class="panel-heading">
+            <span class="step">02</span>
+            <div>
+              <h2 id="respond-title">Leave an echo</h2>
+              <p>Read a thought from a stranger and leave one response.</p>
+            </div>
+          </div>
+          <button id="find-post" class="button button-secondary find-button" type="button">Find a thought <span aria-hidden="true">→</span></button>
+          <article id="stranger-post" class="stranger-post" aria-live="polite" hidden>
+            <p class="eyebrow">A thought from someone</p>
+            <blockquote id="stranger-content"></blockquote>
+            <form id="response-form">
+              <label class="sr-only" for="response-content">Your response</label>
+              <textarea id="response-content" name="content" maxlength="2000" required placeholder="Write a kind, thoughtful response…" rows="4"></textarea>
+              <div id="response-turnstile" class="turnstile-widget" hidden></div>
+              <div class="form-footer">
+                <span id="response-count" class="character-count">0 / 1000</span>
+                <button class="button button-primary" type="submit">Send your echo <span aria-hidden="true">→</span></button>
+              </div>
+            </form>
+          </article>
+          <p id="response-status" class="form-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="panel retrieve-panel" aria-labelledby="retrieve-title">
+          <div class="panel-heading">
+            <span class="step">03</span>
+            <div>
+              <h2 id="retrieve-title">Receive your echoes</h2>
+              <p>Enter the private access code you saved when you posted.</p>
+            </div>
+          </div>
+          <form id="retrieve-form" class="retrieve-form">
+            <label class="sr-only" for="retrieve-code">Private access code</label>
+            <input id="retrieve-code" name="accessCode" minlength="36" maxlength="36" pattern="[A-Fa-f0-9]{36}" autocomplete="off" spellcheck="false" required placeholder="Your private access code" title="Enter the 36-character access code.">
+            <button class="button button-secondary" type="submit">Open my echoes <span aria-hidden="true">→</span></button>
+          </form>
+          <p id="retrieve-status" class="form-status" role="status" aria-live="polite"></p>
+          <section id="retrieved-result" class="retrieved-result" aria-live="polite" hidden>
+            <h3>Your thought</h3>
+            <blockquote id="retrieved-post"></blockquote>
+            <h3>Responses</h3>
+            <p id="empty-responses" class="empty-responses" hidden>No echoes yet. Check back later.</p>
+            <ul id="response-list" class="response-list"></ul>
+          </section>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>Anonymous to each other. Not necessarily invisible to the services that host this site.</p>
+    </footer>
+  </body>
+</html>

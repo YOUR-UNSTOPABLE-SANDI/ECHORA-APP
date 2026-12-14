@@ -1,2 +1,69 @@
-# ECHORA
-random
+# Echora
+
+Leave a thought. Receive an echo.
+
+Echora is a small anonymous posting and response app. Visitors can leave a thought, respond once to another visitor's thought, and retrieve responses to their own post with a private access code.
+
+## Current MVP
+
+- Plain HTML, CSS, and JavaScript frontend.
+- Supabase PostgreSQL database with row-level security enabled.
+- A Supabase Edge Function handles data operations; the browser never reads private tables directly.
+- The private access code is generated randomly, shown once, and stored as a SHA-256 hash in the database.
+- A random browser token helps prevent responding to one's own post and enforces one response per browser token per post. The server stores only its hash.
+- Per-browser-token rate limits are enforced server-side with PostgreSQL: 3 posts per 10 minutes, 10 responses per hour, 30 thought lookups per hour, and 10 retrieval attempts per 10 minutes.
+- Project-wide safety caps per 10 minutes are 60 posts, 180 responses, 600 thought lookups, and 300 retrievals. Reaching a global cap temporarily limits all visitors for that action.
+- Cloudflare Turnstile is requested only after repeated writes (from the 3rd post per 10 minutes or 5th response per hour); hard per-token limits still apply. The Edge Function validates each single-use token and checks its action and hostname.
+- The Edge Function enforces a 16 KiB request-body limit, validates UTF-8 JSON, normalizes text to NFC, enforces Unicode character limits, and rejects unsupported control characters. User text is rendered with DOM `textContent` rather than interpreted as HTML.
+
+This is an initial implementation, not a complete production launch. Per-token limits and challenge thresholds can be bypassed by clearing browser storage or changing browsers; global caps provide a shared service safety ceiling, not per-person enforcement. Abuse reporting, moderation, and production review still need to be added before public launch. Anonymous posting also does not guarantee that hosting or infrastructure providers process no technical metadata.
+
+## Run locally
+
+1. Create a Supabase project and note its project reference.
+2. In the Supabase dashboard, copy the project URL and public anon key into `config.js`. Do not put the service-role key in this file.
+3. Apply `supabase/migrations/20261210200000_initial_schema.sql` in the dashboard's SQL Editor.
+   Apply each newer migration in `supabase/migrations/` as well, in filename order. The Phase 5.55 migration enables `pg_cron` and schedules hourly cleanup of expired rate-limit rows.
+4. Install the Supabase CLI, authenticate, and link this folder to your project:
+
+   ```powershell
+   supabase login
+   supabase link --project-ref YOUR_PROJECT_REF
+   ```
+
+5. Set the exact browser origin(s) that may call the Edge Function:
+
+   ```powershell
+   supabase secrets set APP_ORIGINS="http://127.0.0.1:5500,https://your-site.example"
+   ```
+
+6. Create a Cloudflare Turnstile widget for the frontend hostnames. Put its **site key** in `config.js` as `turnstileSiteKey`, and set the widget's **secret key** in Supabase:
+
+   ```powershell
+   supabase secrets set TURNSTILE_SECRET_KEY=YOUR_TURNSTILE_SECRET
+   ```
+
+   Never put the secret key in frontend code or share it in chat. The function checks Turnstile's returned hostname against the hostnames in `APP_ORIGINS`.
+
+7. Deploy the `echora-api` Edge Function:
+
+   ```powershell
+   supabase functions deploy echora-api
+   ```
+
+   The function is public for anonymous visitors (`verify_jwt = false`); its database tables remain inaccessible directly due to RLS and revoked table privileges. Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. Never put the service-role key in the frontend.
+
+8. Serve the repository root with a local static web server (for example, VS Code Live Server) and open the resulting local URL. Make sure its origin matches `APP_ORIGINS`.
+
+The site stays in setup mode until `config.js` contains valid Supabase settings. The URL and anon key are public client configuration; never put the service-role key in this file.
+
+## Privacy notes
+
+- The browser talks to the Edge Function using the public anon key; database access is performed server-side.
+- The Edge Function is intentionally public for anonymous use. CORS limits browser origins but is not caller authentication; visitor-token and global action limits protect API capacity, risk-triggered Turnstile challenges protect repeated writes, and private retrieval requires the high-entropy access code.
+- API responses use `Cache-Control: no-store` so access codes and private replies are not cached.
+- Row-level security is enabled and forced on the app tables, and `anon`/`authenticated` roles have no direct table privileges. FORCE RLS does not restrict the current database owner or `service_role`, which have `BYPASSRLS`.
+- Responses and post content are returned only through the Edge Function's explicit actions.
+- Access codes have 144 bits of randomness. Only their SHA-256 hashes are stored.
+- The browser token is pseudonymous, not proof of a real-world person. Clearing browser storage can create a new token and bypass per-browser limits; shared global caps are not identity-based and may throttle all visitors when reached.
+- Rate limiting does not use IP addresses. Global counters are action-level totals; per-browser counters store only a hash of the visitor token and are deleted hourly after their windows expire.

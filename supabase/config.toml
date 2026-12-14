@@ -1,0 +1,2 @@
+[functions.echora-api]
+verify_jwt = false
