@@ -85,14 +85,15 @@ main {
   right: 0;
   left: 0;
   display: grid;
-  width: min(calc(100% - var(--page-gutter) * 2), var(--content-width));
-  margin-inline: auto;
+  width: 100%;
+  margin-inline: 0;
+  padding-inline: var(--page-gutter);
   min-height: 6rem;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.19);
-  background: rgba(56, 26, 39, 0.28);
+  border-bottom: 0;
+  background: transparent;
 }
 
 .header-actions {
