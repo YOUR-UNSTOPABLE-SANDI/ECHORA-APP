@@ -2,6 +2,8 @@
   "use strict";
 
   const config = window.ECHORA_CONFIG || {};
+  const i18n = window.EchoraI18n;
+  const translate = i18n.t;
   const postForm = document.querySelector("#post-form");
   const postContent = document.querySelector("#post-content");
   const postCount = document.querySelector("#post-count");
@@ -46,13 +48,35 @@
   };
   const disallowedControls = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/;
 
-  function setStatus(element, message, state) {
-    element.textContent = message;
+  function setStatus(element, message, state, values) {
+    if (i18n.has(message)) {
+      element.dataset.i18n = message;
+      element.textContent = translate(message, values);
+    } else {
+      delete element.dataset.i18n;
+      element.textContent = i18n.translateMessage(message);
+    }
     if (state) {
       element.dataset.state = state;
     } else {
       delete element.dataset.state;
     }
+  }
+
+  function setErrorStatus(element, error) {
+    setStatus(
+      element,
+      error.translationKey || error.message || "error.generic",
+      "error",
+      error.translationValues,
+    );
+  }
+
+  function localizedError(key, values) {
+    const error = new Error(translate(key, values));
+    error.translationKey = key;
+    error.translationValues = values;
+    return error;
   }
 
   function getVisitorToken() {
@@ -71,7 +95,7 @@
 
   async function callApi(action, data) {
     if (!config.supabaseUrl || !config.supabaseAnonKey) {
-      throw new Error("Supabase is not configured yet. Follow the setup steps in README.md.");
+      throw localizedError("error.supabaseMissing");
     }
 
     const response = await fetch(`${config.supabaseUrl}/functions/v1/echora-api`, {
@@ -87,7 +111,7 @@
     try {
       result = await response.json();
     } catch {
-      throw new Error("The server returned an unreadable response. Please try again.");
+      throw localizedError("error.unreadable");
     }
 
     if (!response.ok) {
@@ -114,10 +138,10 @@
           if (window.turnstile) {
             resolve(window.turnstile);
           } else {
-            reject(new Error("Human verification could not be loaded."));
+            reject(localizedError("error.turnstileLoad"));
           }
         };
-        script.onerror = () => reject(new Error("Human verification could not be loaded."));
+        script.onerror = () => reject(localizedError("error.turnstileLoad"));
         document.head.append(script);
       }).catch((error) => {
         turnstileLoadPromise = null;
@@ -140,28 +164,28 @@
         action: captcha.action,
         callback(token) {
           captcha.token = token;
-          setStatus(statusElement, "Verification complete. Submit again.");
+          setStatus(statusElement, "status.verificationComplete");
         },
         "expired-callback"() {
           captcha.token = null;
-          setStatus(statusElement, "Verification expired. Please complete it again.", "error");
+          setStatus(statusElement, "status.verificationExpired", "error");
         },
         "error-callback"() {
           captcha.token = null;
-          setStatus(statusElement, "Human verification failed to load. Please try again.", "error");
+          setStatus(statusElement, "status.verificationFailed", "error");
         },
       });
     } catch (error) {
-      setStatus(statusElement, error.message, "error");
+      setErrorStatus(statusElement, error);
     }
   }
 
   function requireCaptchaToken(captcha) {
     if (!config.turnstileSiteKey) {
-      throw new Error("Human verification is not configured yet.");
+      throw localizedError("error.turnstileMissing");
     }
     if (!captcha.token) {
-      throw new Error("Complete the human verification before submitting.");
+      throw localizedError("status.completeVerification");
     }
     return captcha.token;
   }
@@ -171,13 +195,13 @@
     captcha.container.hidden = false;
 
     if (!config.turnstileSiteKey) {
-      setStatus(statusElement, "Additional activity requires human verification, but it is not configured yet.", "error");
+      setStatus(statusElement, "status.captchaUnavailable", "error");
       return;
     }
 
     await renderCaptcha(captcha, statusElement);
     if (captcha.widgetId !== null) {
-      setStatus(statusElement, "Additional activity requires verification. Complete the check, then submit again.");
+      setStatus(statusElement, "status.captchaRequired");
     }
   }
 
@@ -194,14 +218,24 @@
     resetCaptcha(captcha);
   }
 
-  function setBusy(button, busy, busyText) {
+  function setBusy(button, busy, busyTextKey) {
+    const label = button.querySelector("[data-i18n]");
+    if (!label) {
+      throw new Error("A busy button must contain a translated label.");
+    }
+
     if (busy) {
-      button.dataset.originalText = button.textContent;
-      button.textContent = busyText;
+      button.dataset.originalLabelKey = label.dataset.i18n;
+      label.dataset.i18n = busyTextKey;
+      label.textContent = translate(busyTextKey);
       button.disabled = true;
     } else {
-      button.textContent = button.dataset.originalText || button.textContent;
-      delete button.dataset.originalText;
+      const originalLabelKey = button.dataset.originalLabelKey;
+      if (originalLabelKey) {
+        label.dataset.i18n = originalLabelKey;
+        label.textContent = translate(originalLabelKey);
+        delete button.dataset.originalLabelKey;
+      }
       button.disabled = false;
     }
   }
@@ -216,18 +250,19 @@
     update();
   }
 
-  function normalizeUserText(value, maximum, label) {
+  function normalizeUserText(value, maximum, labelKey) {
+    const label = translate(labelKey);
     if (disallowedControls.test(value)) {
-      throw new Error(`${label} contains unsupported control characters.`);
+      throw localizedError("error.control", { label });
     }
 
     const normalized = value.normalize("NFC").trim();
     const count = Array.from(normalized).length;
     if (count < 1 || count > maximum) {
-      throw new Error(`${label} must contain between 1 and ${maximum} characters.`);
+      throw localizedError("error.length", { label, maximum });
     }
     if (new TextDecoder().decode(new TextEncoder().encode(normalized)) !== normalized) {
-      throw new Error(`${label} contains invalid Unicode text.`);
+      throw localizedError("error.unicode", { label });
     }
 
     return normalized;
@@ -238,14 +273,20 @@
 
   const setupNotices = [];
   if (!config.supabaseUrl || !config.supabaseAnonKey) {
-    setupNotices.push("Connect a Supabase project to enable posting and responses.");
+    setupNotices.push("setup.supabase");
   }
   if (!config.turnstileSiteKey) {
-    setupNotices.push("Set the Turnstile site key in config.js to enable verification if posting or replying activity becomes unusually high.");
+    setupNotices.push("setup.turnstile");
   }
   if (setupNotices.length > 0) {
     connectionNotice.hidden = false;
-    connectionNotice.textContent = setupNotices.join(" ");
+    const updateSetupNotice = () => {
+      connectionNotice.textContent = setupNotices.map(function (key) {
+        return translate(key);
+      }).join(" ");
+    };
+    updateSetupNotice();
+    document.addEventListener("echora:languagechange", updateSetupNotice);
   }
 
   postForm.addEventListener("submit", async (event) => {
@@ -253,13 +294,13 @@
     setStatus(postStatus, "");
     postResult.hidden = true;
     const button = postForm.querySelector('button[type="submit"]');
-    setBusy(button, true, "Leaving your thought…");
+    setBusy(button, true, "busy.post");
     let captchaChallengeReturned = false;
     let requestSubmitted = false;
 
     try {
       const requestData = {
-        content: normalizeUserText(postContent.value, 2000, "Your thought"),
+        content: normalizeUserText(postContent.value, 2000, "label.thought"),
         visitorToken: getVisitorToken(),
       };
       if (postCaptcha.required) {
@@ -271,13 +312,13 @@
       postResult.hidden = false;
       postForm.reset();
       postCount.textContent = "0 / 2000";
-      setStatus(postStatus, "Your thought has been left. Keep your access code safe.");
+      setStatus(postStatus, "status.postSuccess");
     } catch (error) {
       if (error.captchaRequired) {
         captchaChallengeReturned = true;
         await showCaptchaChallenge(postCaptcha, postStatus);
       } else {
-        setStatus(postStatus, error.message, "error");
+        setErrorStatus(postStatus, error);
       }
     } finally {
       if (!captchaChallengeReturned && requestSubmitted) {
@@ -290,21 +331,22 @@
   copyCode.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(accessCode.textContent);
-      copyCode.textContent = "Copied";
+      copyCode.dataset.i18n = "compose.copyDone";
+      copyCode.textContent = translate("compose.copyDone");
     } catch {
-      setStatus(postStatus, "Copy was unavailable. Select and copy the code manually.", "error");
+      setStatus(postStatus, "status.copyUnavailable", "error");
     }
   });
 
   findPost.addEventListener("click", async () => {
     setStatus(responseStatus, "");
     strangerPost.hidden = true;
-    setBusy(findPost, true, "Finding a thought…");
+    setBusy(findPost, true, "busy.find");
 
     try {
       const result = await callApi("next-post", { visitorToken: getVisitorToken() });
       if (!result.post) {
-        setStatus(responseStatus, "There are no thoughts to respond to right now. Please check back soon.");
+        setStatus(responseStatus, "status.noThoughts");
         return;
       }
 
@@ -314,7 +356,7 @@
       responseCount.textContent = "0 / 1000";
       strangerPost.hidden = false;
     } catch (error) {
-      setStatus(responseStatus, error.message, "error");
+      setErrorStatus(responseStatus, error);
     } finally {
       setBusy(findPost, false);
     }
@@ -323,12 +365,12 @@
   responseForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!currentPostId) {
-      setStatus(responseStatus, "Find a thought before sending a response.", "error");
+      setStatus(responseStatus, "status.findFirst", "error");
       return;
     }
 
     const button = responseForm.querySelector('button[type="submit"]');
-    setBusy(button, true, "Sending your echo…");
+    setBusy(button, true, "busy.send");
     setStatus(responseStatus, "");
     let captchaChallengeReturned = false;
     let requestSubmitted = false;
@@ -336,7 +378,7 @@
     try {
       const requestData = {
         postId: currentPostId,
-        content: normalizeUserText(responseContent.value, 1000, "Your response"),
+        content: normalizeUserText(responseContent.value, 1000, "label.response"),
         visitorToken: getVisitorToken(),
       };
       if (responseCaptcha.required) {
@@ -348,13 +390,13 @@
       currentPostId = null;
       responseForm.reset();
       responseCount.textContent = "0 / 1000";
-      setStatus(responseStatus, "Your echo has been sent. This interaction is complete.");
+      setStatus(responseStatus, "status.responseSuccess");
     } catch (error) {
       if (error.captchaRequired) {
         captchaChallengeReturned = true;
         await showCaptchaChallenge(responseCaptcha, responseStatus);
       } else {
-        setStatus(responseStatus, error.message, "error");
+        setErrorStatus(responseStatus, error);
       }
     } finally {
       if (!captchaChallengeReturned && requestSubmitted) {
@@ -370,7 +412,7 @@
     retrievedResult.hidden = true;
     responseList.replaceChildren();
     const button = retrieveForm.querySelector('button[type="submit"]');
-    setBusy(button, true, "Opening your echoes…");
+    setBusy(button, true, "busy.retrieve");
 
     try {
       const result = await callApi("retrieve", {
@@ -388,7 +430,7 @@
 
       retrievedResult.hidden = false;
     } catch (error) {
-      setStatus(retrieveStatus, error.message, "error");
+      setErrorStatus(retrieveStatus, error);
     } finally {
       setBusy(button, false);
     }

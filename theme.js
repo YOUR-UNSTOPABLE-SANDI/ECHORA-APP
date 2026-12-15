@@ -16,7 +16,10 @@
     document.documentElement.dataset.theme = theme;
     const darkMode = theme === "dark";
     toggle.setAttribute("aria-pressed", String(darkMode));
-    toggle.setAttribute("aria-label", darkMode ? "Switch to light theme" : "Switch to dark theme");
+    toggle.setAttribute(
+      "aria-label",
+      window.EchoraI18n.t(darkMode ? "theme.toLight" : "theme.toDark"),
+    );
   }
 
   applyTheme(initialTheme);
