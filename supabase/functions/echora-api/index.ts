@@ -368,11 +368,22 @@ Deno.serve(async (request) => {
     }
 
     if (action === "next-post") {
-      const { data, error } = await supabase.rpc("next_available_post", {
+      const excludedPostIds = payload.excludedPostIds === undefined ? [] : payload.excludedPostIds;
+      if (
+        !Array.isArray(excludedPostIds) ||
+        excludedPostIds.length > 300 ||
+        !excludedPostIds.every(validUuid)
+      ) {
+        return json({ error: "The excluded thought list is invalid." }, 400, headers);
+      }
+
+      const { data, error } = await supabase.rpc("next_available_posts", {
         p_visitor_hash: await hash(visitorToken),
+        p_excluded_post_ids: Array.from(new Set(excludedPostIds)),
       });
       if (error) throw error;
-      return json({ post: data?.[0] ?? null }, 200, headers);
+      const posts = data ?? [];
+      return json({ posts, post: posts[0] ?? null }, 200, headers);
     }
 
     if (action === "respond") {

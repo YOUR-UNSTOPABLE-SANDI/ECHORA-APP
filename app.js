@@ -13,6 +13,8 @@
   const accessCode = document.querySelector("#access-code");
   const copyCode = document.querySelector("#copy-code");
   const findPost = document.querySelector("#find-post");
+  const thoughtList = document.querySelector("#thought-list");
+  const drawPosts = document.querySelector("#draw-posts");
   const strangerPost = document.querySelector("#stranger-post");
   const strangerContent = document.querySelector("#stranger-content");
   const responseForm = document.querySelector("#response-form");
@@ -31,6 +33,8 @@
 
   let currentPostId = null;
   let turnstileLoadPromise = null;
+  const seenPostIds = new Set();
+  const responseDrafts = new Map();
 
   const postCaptcha = {
     action: "create-post",
@@ -270,6 +274,60 @@
 
   bindCharacterCount(postContent, postCount, 2000);
   bindCharacterCount(responseContent, responseCount, 1000);
+  responseContent.addEventListener("input", () => {
+    if (currentPostId) {
+      responseDrafts.set(currentPostId, responseContent.value);
+    }
+  });
+
+  function selectThought(post) {
+    if (currentPostId) {
+      responseDrafts.set(currentPostId, responseContent.value);
+    }
+
+    currentPostId = post.id;
+    strangerContent.textContent = post.content;
+    responseContent.value = responseDrafts.get(post.id) || "";
+    responseCount.textContent = `${Array.from(responseContent.value.normalize("NFC")).length} / 1000`;
+    thoughtList.querySelectorAll(".thought-card").forEach((card) => {
+      const selected = card.dataset.postId === post.id;
+      card.classList.toggle("thought-card-selected", selected);
+      card.querySelector("[data-select-thought]").setAttribute("aria-pressed", String(selected));
+    });
+    strangerPost.hidden = false;
+    setStatus(responseStatus, "");
+  }
+
+  function renderThoughts(posts) {
+    const cards = posts.map((post) => {
+      if (!post || typeof post.id !== "string" || typeof post.content !== "string") {
+        throw localizedError("error.unreadable");
+      }
+
+      const card = document.createElement("article");
+      card.className = "thought-card";
+      card.dataset.postId = post.id;
+      card.setAttribute("role", "listitem");
+      const content = document.createElement("blockquote");
+      content.textContent = post.content;
+      const chooseButton = document.createElement("button");
+      chooseButton.className = "button button-secondary thought-action";
+      chooseButton.type = "button";
+      chooseButton.dataset.selectThought = "";
+      chooseButton.setAttribute("aria-pressed", String(currentPostId === post.id));
+      const label = document.createElement("span");
+      label.dataset.i18n = "discover.respond";
+      label.textContent = translate("discover.respond");
+      chooseButton.append(label);
+      chooseButton.addEventListener("click", () => selectThought(post));
+      card.append(content, chooseButton);
+      card.classList.toggle("thought-card-selected", currentPostId === post.id);
+      return card;
+    });
+
+    thoughtList.replaceChildren(...cards);
+    thoughtList.hidden = false;
+  }
 
   const setupNotices = [];
   if (!config.supabaseUrl || !config.supabaseAnonKey) {
@@ -338,29 +396,38 @@
     }
   });
 
-  findPost.addEventListener("click", async () => {
+  async function drawThoughts(button, busyTextKey) {
     setStatus(responseStatus, "");
-    strangerPost.hidden = true;
-    setBusy(findPost, true, "busy.find");
-
+    setBusy(button, true, busyTextKey);
+    button.classList.add("is-drawing");
     try {
-      const result = await callApi("next-post", { visitorToken: getVisitorToken() });
-      if (!result.post) {
-        setStatus(responseStatus, "status.noThoughts");
+      const result = await callApi("next-post", {
+        visitorToken: getVisitorToken(),
+        excludedPostIds: Array.from(seenPostIds).slice(-300),
+      });
+      if (!Array.isArray(result.posts) || result.posts.length > 5) {
+        throw localizedError("error.unreadable");
+      }
+      if (result.posts.length === 0) {
+        setStatus(responseStatus, seenPostIds.size > 0 ? "status.noMoreThoughts" : "status.noThoughts");
         return;
       }
 
-      currentPostId = result.post.id;
-      strangerContent.textContent = result.post.content;
-      responseContent.value = "";
-      responseCount.textContent = "0 / 1000";
-      strangerPost.hidden = false;
+      renderThoughts(result.posts);
+      result.posts.forEach((post) => seenPostIds.add(post.id));
+      findPost.hidden = true;
+      drawPosts.hidden = false;
+      setStatus(responseStatus, "status.batchFound");
     } catch (error) {
       setErrorStatus(responseStatus, error);
     } finally {
-      setBusy(findPost, false);
+      button.classList.remove("is-drawing");
+      setBusy(button, false);
     }
-  });
+  }
+
+  findPost.addEventListener("click", () => drawThoughts(findPost, "busy.find"));
+  drawPosts.addEventListener("click", () => drawThoughts(drawPosts, "busy.draw"));
 
   responseForm.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -370,14 +437,18 @@
     }
 
     const button = responseForm.querySelector('button[type="submit"]');
+    const submittedPostId = currentPostId;
     setBusy(button, true, "busy.send");
     setStatus(responseStatus, "");
+    thoughtList.querySelectorAll("[data-select-thought]").forEach((chooseButton) => {
+      chooseButton.disabled = true;
+    });
     let captchaChallengeReturned = false;
     let requestSubmitted = false;
 
     try {
       const requestData = {
-        postId: currentPostId,
+        postId: submittedPostId,
         content: normalizeUserText(responseContent.value, 1000, "label.response"),
         visitorToken: getVisitorToken(),
       };
@@ -386,6 +457,12 @@
       }
       requestSubmitted = true;
       await callApi("respond", requestData);
+      responseDrafts.delete(submittedPostId);
+      thoughtList.querySelectorAll(".thought-card").forEach((card) => {
+        if (card.dataset.postId === submittedPostId) {
+          card.remove();
+        }
+      });
       strangerPost.hidden = true;
       currentPostId = null;
       responseForm.reset();
@@ -402,6 +479,9 @@
       if (!captchaChallengeReturned && requestSubmitted) {
         clearCaptchaChallenge(responseCaptcha);
       }
+      thoughtList.querySelectorAll("[data-select-thought]").forEach((chooseButton) => {
+        chooseButton.disabled = false;
+      });
       setBusy(button, false);
     }
   });

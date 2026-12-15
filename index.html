@@ -168,8 +168,13 @@
               <h2 id="respond-title" data-i18n="discover.title">Discover thoughts</h2>
               <p class="card-copy" data-i18n="discover.copy">Read a thought from a stranger and leave one response.</p>
               <button id="find-post" class="button button-primary find-button" type="button"><span data-i18n="discover.find">Find a thought</span> <span aria-hidden="true">→</span></button>
-              <article id="stranger-post" class="stranger-post" aria-live="polite" hidden>
-                <p class="eyebrow" data-i18n="discover.thoughtEyebrow">A thought from someone</p>
+              <div id="thought-list" class="thought-list" role="list" aria-label="Thoughts waiting for an echo" data-i18n-aria-label="discover.listLabel" hidden></div>
+              <button id="draw-posts" class="button button-secondary draw-button" type="button" hidden>
+                <svg class="draw-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10v18H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 7h8M8 11h8m-8 4h5"/></svg>
+                <span data-i18n="discover.drawMore">Draw another five</span>
+              </button>
+              <article id="stranger-post" class="stranger-post" aria-labelledby="selected-thought-title" hidden>
+                <p id="selected-thought-title" class="eyebrow" data-i18n="discover.selectedThought">Your response to this thought</p>
                 <blockquote id="stranger-content"></blockquote>
                 <form id="response-form">
                   <label class="sr-only" for="response-content" data-i18n="discover.responseLabel">Your response</label>

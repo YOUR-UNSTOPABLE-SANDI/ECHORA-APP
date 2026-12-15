@@ -824,6 +824,68 @@ input::placeholder {
   margin-top: 0.05rem;
 }
 
+.thought-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.thought-card {
+  display: grid;
+  min-width: 0;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid rgba(152, 84, 109, 0.2);
+  border-radius: 0.85rem;
+  background: rgba(255, 250, 251, 0.72);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.thought-card-selected {
+  border-color: var(--rose);
+  box-shadow: 0 0 0 2px rgba(194, 124, 146, 0.2);
+}
+
+.thought-card blockquote {
+  margin: 0;
+  color: var(--plum);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.thought-action {
+  justify-self: end;
+}
+
+.draw-button {
+  width: 100%;
+  margin-top: 0.85rem;
+}
+
+.draw-icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: 0 0 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.draw-button.is-drawing .draw-icon {
+  animation: draw-scroll 650ms ease-in-out infinite;
+}
+
+@keyframes draw-scroll {
+  50% {
+    transform: translateY(-3px) rotate(4deg);
+  }
+}
+
 .stranger-post,
 .result-card,
 .retrieved-result {
@@ -1313,6 +1375,10 @@ input::placeholder {
   *::after {
     transition-duration: 0.01ms !important;
   }
+
+  .draw-button.is-drawing .draw-icon {
+    animation: none;
+  }
 }
 
 html[data-theme="dark"] {
@@ -1413,6 +1479,7 @@ html[data-theme="dark"] input::placeholder {
 }
 
 html[data-theme="dark"] .stranger-post,
+html[data-theme="dark"] .thought-card,
 html[data-theme="dark"] .retrieved-result,
 html[data-theme="dark"] .response-list li {
   border-color: rgba(231, 169, 186, 0.2);
