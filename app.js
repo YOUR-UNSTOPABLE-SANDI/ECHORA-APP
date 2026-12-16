@@ -7,6 +7,7 @@
   const postForm = document.querySelector("#post-form");
   const postContent = document.querySelector("#post-content");
   const postCount = document.querySelector("#post-count");
+  const postWritingHint = document.querySelector("#post-writing-hint");
   const postStatus = document.querySelector("#post-status");
   const postTurnstileContainer = document.querySelector("#post-turnstile");
   const postResult = document.querySelector("#post-result");
@@ -20,6 +21,7 @@
   const responseForm = document.querySelector("#response-form");
   const responseContent = document.querySelector("#response-content");
   const responseCount = document.querySelector("#response-count");
+  const responseWritingHint = document.querySelector("#response-writing-hint");
   const responseStatus = document.querySelector("#response-status");
   const responseTurnstileContainer = document.querySelector("#response-turnstile");
   const retrieveForm = document.querySelector("#retrieve-form");
@@ -274,13 +276,50 @@
 
   bindCharacterCount(postContent, postCount, 2000);
   bindCharacterCount(responseContent, responseCount, 1000);
+  function updateWritingHint(textarea, hint) {
+    const text = textarea.value.trim();
+    if (!text) {
+      hint.hidden = true;
+      setStatus(hint, "");
+      return;
+    }
+
+    const words = text.toLocaleLowerCase().split(/\s+/);
+    const repeatedCharacters = /(.)\1{5,}/u.test(text);
+    let repeatedPhrase = false;
+    for (let phraseLength = 1; phraseLength <= Math.min(5, Math.floor(words.length / 3)); phraseLength += 1) {
+      if (words.length % phraseLength !== 0) {
+        continue;
+      }
+      if (words.every((word, index) => word === words[index % phraseLength])) {
+        repeatedPhrase = true;
+        break;
+      }
+    }
+
+    const message = repeatedCharacters || repeatedPhrase
+      ? "hint.repetitive"
+      : Array.from(text).length <= 14
+        ? "hint.addContext"
+        : "";
+    hint.hidden = !message;
+    if (message) {
+      hint.dataset.hintType = message === "hint.repetitive" ? "repetitive" : "context";
+    } else {
+      delete hint.dataset.hintType;
+    }
+    setStatus(hint, message, message ? "hint" : undefined);
+  }
+
+  postContent.addEventListener("input", () => updateWritingHint(postContent, postWritingHint));
+  responseContent.addEventListener("input", () => updateWritingHint(responseContent, responseWritingHint));
   responseContent.addEventListener("input", () => {
     if (currentPostId) {
       responseDrafts.set(currentPostId, responseContent.value);
     }
   });
 
-  function selectThought(post) {
+  function selectThought(post, selectedCard) {
     if (currentPostId) {
       responseDrafts.set(currentPostId, responseContent.value);
     }
@@ -289,16 +328,23 @@
     strangerContent.textContent = post.content;
     responseContent.value = responseDrafts.get(post.id) || "";
     responseCount.textContent = `${Array.from(responseContent.value.normalize("NFC")).length} / 1000`;
+    updateWritingHint(responseContent, responseWritingHint);
     thoughtList.querySelectorAll(".thought-card").forEach((card) => {
       const selected = card.dataset.postId === post.id;
       card.classList.toggle("thought-card-selected", selected);
-      card.querySelector("[data-select-thought]").setAttribute("aria-pressed", String(selected));
+      const selectButton = card.querySelector("[data-select-thought]");
+      selectButton.setAttribute("aria-pressed", String(selected));
+      selectButton.setAttribute("aria-expanded", String(selected));
     });
+    selectedCard.append(strangerPost);
     strangerPost.hidden = false;
     setStatus(responseStatus, "");
   }
 
   function renderThoughts(posts) {
+    currentPostId = null;
+    strangerPost.hidden = true;
+    thoughtList.before(strangerPost);
     const cards = posts.map((post) => {
       if (!post || typeof post.id !== "string" || typeof post.content !== "string") {
         throw localizedError("error.unreadable");
@@ -308,6 +354,10 @@
       card.className = "thought-card";
       card.dataset.postId = post.id;
       card.setAttribute("role", "listitem");
+      const cardLabel = document.createElement("span");
+      cardLabel.className = "thought-card-label";
+      cardLabel.dataset.i18n = "discover.unreadLabel";
+      cardLabel.textContent = translate("discover.unreadLabel");
       const content = document.createElement("blockquote");
       content.textContent = post.content;
       const chooseButton = document.createElement("button");
@@ -315,12 +365,14 @@
       chooseButton.type = "button";
       chooseButton.dataset.selectThought = "";
       chooseButton.setAttribute("aria-pressed", String(currentPostId === post.id));
+      chooseButton.setAttribute("aria-expanded", "false");
+      chooseButton.setAttribute("aria-controls", "stranger-post");
       const label = document.createElement("span");
       label.dataset.i18n = "discover.respond";
       label.textContent = translate("discover.respond");
       chooseButton.append(label);
-      chooseButton.addEventListener("click", () => selectThought(post));
-      card.append(content, chooseButton);
+      chooseButton.addEventListener("click", () => selectThought(post, card));
+      card.append(cardLabel, content, chooseButton);
       card.classList.toggle("thought-card-selected", currentPostId === post.id);
       return card;
     });
@@ -369,6 +421,7 @@
       accessCode.textContent = result.accessCode;
       postResult.hidden = false;
       postForm.reset();
+      updateWritingHint(postContent, postWritingHint);
       postCount.textContent = "0 / 2000";
       setStatus(postStatus, "status.postSuccess");
     } catch (error) {
@@ -409,7 +462,11 @@
         throw localizedError("error.unreadable");
       }
       if (result.posts.length === 0) {
-        setStatus(responseStatus, seenPostIds.size > 0 ? "status.noMoreThoughts" : "status.noThoughts");
+        setStatus(
+          responseStatus,
+          seenPostIds.size > 0 ? "status.noMoreThoughts" : "status.noThoughts",
+          "empty",
+        );
         return;
       }
 
@@ -458,15 +515,17 @@
       requestSubmitted = true;
       await callApi("respond", requestData);
       responseDrafts.delete(submittedPostId);
+      strangerPost.hidden = true;
+      thoughtList.before(strangerPost);
       thoughtList.querySelectorAll(".thought-card").forEach((card) => {
         if (card.dataset.postId === submittedPostId) {
           card.remove();
         }
       });
-      strangerPost.hidden = true;
       currentPostId = null;
       responseForm.reset();
       responseCount.textContent = "0 / 1000";
+      updateWritingHint(responseContent, responseWritingHint);
       setStatus(responseStatus, "status.responseSuccess");
     } catch (error) {
       if (error.captchaRequired) {

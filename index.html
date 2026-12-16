@@ -144,6 +144,7 @@
               <form id="post-form">
                 <label class="sr-only" for="post-content" data-i18n="compose.label">What would you like to share?</label>
                 <textarea id="post-content" name="content" maxlength="2000" required placeholder="What's on your mind?" data-i18n-placeholder="compose.placeholder" rows="4"></textarea>
+                <p id="post-writing-hint" class="writing-hint" role="status" aria-live="polite" hidden></p>
                 <div id="post-turnstile" class="turnstile-widget" hidden></div>
                 <div class="form-footer">
                   <span id="post-count" class="character-count">0 / 2000</span>
@@ -179,6 +180,7 @@
                 <form id="response-form">
                   <label class="sr-only" for="response-content" data-i18n="discover.responseLabel">Your response</label>
                   <textarea id="response-content" name="content" maxlength="1000" required placeholder="Write a kind, thoughtful response…" data-i18n-placeholder="discover.responsePlaceholder" rows="3"></textarea>
+                  <p id="response-writing-hint" class="writing-hint" role="status" aria-live="polite" hidden></p>
                   <div id="response-turnstile" class="turnstile-widget" hidden></div>
                   <div class="form-footer">
                     <span id="response-count" class="character-count">0 / 1000</span>
