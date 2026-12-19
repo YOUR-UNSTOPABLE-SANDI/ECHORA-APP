@@ -23,7 +23,7 @@ This is an initial implementation, not a complete production launch. Per-token l
 1. Create a Supabase project and note its project reference.
 2. In the Supabase dashboard, copy the project URL and public anon key into `config.js`. Do not put the service-role key in this file.
 3. Apply `supabase/migrations/20261210200000_initial_schema.sql` in the dashboard's SQL Editor.
-   Apply each newer migration in `supabase/migrations/` as well, in filename order. The Phase 5.55 migration enables `pg_cron` and schedules hourly cleanup of expired rate-limit rows.
+   Apply each newer migration in `supabase/migrations/` as well, in filename order. The Phase 5.55 migration schedules hourly cleanup through `pg_cron` when it is already enabled; it does not change Supabase-managed cron privileges. Expired rate-limit rows are also pruned during API requests.
 4. Install the Supabase CLI, authenticate, and link this folder to your project:
 
    ```powershell
@@ -34,8 +34,10 @@ This is an initial implementation, not a complete production launch. Per-token l
 5. Set the exact browser origin(s) that may call the Edge Function:
 
    ```powershell
-   supabase secrets set APP_ORIGINS="http://127.0.0.1:5500,https://your-site.example"
+   supabase secrets set APP_ORIGINS="http://127.0.0.1:5500,https://askaechora.vercel.app"
    ```
+
+   Keep every existing allowed origin in this comma-separated value when updating the secret. Use the exact site origin without a trailing slash.
 
 6. Create a Cloudflare Turnstile widget for the frontend hostnames. Put its **site key** in `config.js` as `turnstileSiteKey`, and set the widget's **secret key** in Supabase:
 

@@ -100,6 +100,40 @@
       </div>
     </dialog>
 
+    <dialog id="demo-dialog" class="demo-dialog" aria-labelledby="demo-title" aria-describedby="demo-copy">
+      <div class="demo-card">
+        <button id="demo-close" class="demo-close" type="button" aria-label="Close demo" data-i18n-aria-label="hero.demoClose">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+        <p class="eyebrow" data-i18n="hero.eyebrow">A quiet place to be heard</p>
+        <h2 id="demo-title" data-i18n="hero.demoTitle">A quiet journey, step by step</h2>
+        <p id="demo-copy" class="demo-copy" data-i18n="hero.demoCopy">See how a thought can travel from one person to another.</p>
+        <ol class="demo-steps">
+          <li class="demo-step">
+            <span class="demo-step-number" aria-hidden="true">01</span>
+            <div>
+              <h3 data-i18n="hero.demoStep1Title">Leave a thought</h3>
+              <p data-i18n="hero.demoStep1Copy">Write what's on your mind and share it anonymously.</p>
+            </div>
+          </li>
+          <li class="demo-step">
+            <span class="demo-step-number" aria-hidden="true">02</span>
+            <div>
+              <h3 data-i18n="hero.demoStep2Title">Offer an echo</h3>
+              <p data-i18n="hero.demoStep2Copy">Choose a thought and leave a kind response.</p>
+            </div>
+          </li>
+          <li class="demo-step">
+            <span class="demo-step-number" aria-hidden="true">03</span>
+            <div>
+              <h3 data-i18n="hero.demoStep3Title">Return to your echoes</h3>
+              <p data-i18n="hero.demoStep3Copy">Use your private code to check for replies.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </dialog>
+
     <main id="main-content">
       <section id="home" class="hero-stage" aria-labelledby="intro-title">
         <img class="hero-art" src="assets/echora-moonlit-cityscape.png" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
@@ -113,21 +147,43 @@
 
           <div id="connection-notice" class="notice" role="status" hidden></div>
 
-          <nav id="action-navigation" class="action-navigation" data-active-index="-1" aria-label="Choose what you would like to do" data-i18n-aria-label="actions.label">
-            <span class="action-indicator" aria-hidden="true"></span>
-            <button class="action-option" type="button" data-action-target="compose" aria-controls="compose" aria-pressed="false">
+          <div class="hero-actions">
+            <button id="hero-compose-button" class="hero-cta" type="button" data-action-target="compose" aria-controls="compose">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4.5-1 9.8-9.8a2.1 2.1 0 0 0-3-3L5.5 16z"/></svg>
-              <span data-i18n="actions.compose">Leave a Thought</span>
+              <span data-i18n="hero.cta">Leave a Thought</span>
+              <span class="hero-cta-arrow" aria-hidden="true">→</span>
             </button>
-            <button class="action-option" type="button" data-action-target="discover" aria-controls="discover" aria-pressed="false">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg>
-              <span data-i18n="actions.discover">Discover a Thought</span>
+            <button id="demo-open" class="hero-demo-button" type="button" aria-haspopup="dialog" aria-controls="demo-dialog">
+              <span class="hero-demo-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m9 6 10 6-10 6z"/></svg>
+              </span>
+              <span data-i18n="hero.demo">Watch a Demo</span>
             </button>
-            <button class="action-option" type="button" data-action-target="my-echoes" aria-controls="my-echoes" aria-pressed="false">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 8.7c0 4.3-8.8 10-8.8 10s-8.8-5.7-8.8-10A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.8 2.1Z"/></svg>
-              <span data-i18n="actions.echoes">Receive My Echoes</span>
-            </button>
-          </nav>
+          </div>
+
+          <ul class="hero-trust">
+            <li class="hero-trust-item">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+              <div>
+                <h2 data-i18n="hero.trust1Title">Anonymous to one another</h2>
+                <p data-i18n="hero.trust1Copy">Share without a public profile.</p>
+              </div>
+            </li>
+            <li class="hero-trust-item">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+              <div>
+                <h2 data-i18n="hero.trust2Title">Your private access code</h2>
+                <p data-i18n="hero.trust2Copy">Return with your code to read replies.</p>
+              </div>
+            </li>
+            <li class="hero-trust-item">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-5.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8m-8 3h5"/></svg>
+              <div>
+                <h2 data-i18n="hero.trust3Title">A thoughtful connection</h2>
+                <p data-i18n="hero.trust3Copy">Offer a stranger a kind response.</p>
+              </div>
+            </li>
+          </ul>
 
           <p class="scroll-cue">
             <span data-i18n="hero.scroll">Scroll to explore</span>

@@ -5,6 +5,10 @@
   const openButton = document.querySelector("#menu-toggle");
   const closeButton = document.querySelector("#menu-close");
   const feedback = document.querySelector("#menu-feedback");
+  const heroComposeButton = document.querySelector("#hero-compose-button");
+  const demo = document.querySelector("#demo-dialog");
+  const demoOpenButton = document.querySelector("#demo-open");
+  const demoCloseButton = document.querySelector("#demo-close");
   const actionNavigations = Array.from(document.querySelectorAll(".action-navigation"));
   const actionTargets = Array.from(actionNavigations[0].querySelectorAll("[data-action-target]")).map(function (button) {
     return button.dataset.actionTarget;
@@ -168,6 +172,22 @@
   openButton.addEventListener("click", openMenu);
   closeButton.addEventListener("click", function () {
     closeMenu(true);
+  });
+  heroComposeButton.addEventListener("click", function () {
+    showAction(heroComposeButton.dataset.actionTarget, true);
+  });
+  demoOpenButton.addEventListener("click", function () {
+    demo.showModal();
+  });
+  demoCloseButton.addEventListener("click", function () {
+    demo.close();
+    demoOpenButton.focus();
+  });
+  demo.addEventListener("click", function (event) {
+    if (event.target === demo) {
+      demo.close();
+      demoOpenButton.focus();
+    }
   });
 
   actionNavigations.forEach(function (navigation) {

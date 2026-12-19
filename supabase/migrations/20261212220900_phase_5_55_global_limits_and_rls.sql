@@ -121,13 +121,17 @@ alter table public.posts force row level security;
 alter table public.responses force row level security;
 alter table public.rate_limit_buckets force row level security;
 
-create extension if not exists pg_cron with schema pg_catalog;
+do $$
+begin
+  if to_regclass('cron.job') is null then
+    raise notice 'pg_cron is not enabled; expired rate-limit rows will be cleaned during API requests.';
+    return;
+  end if;
 
-grant usage on schema cron to postgres;
-grant all privileges on all tables in schema cron to postgres;
-
-select cron.schedule(
-  'echora-rate-limit-expired-cleanup',
-  '0 * * * *',
-  'delete from public.rate_limit_buckets where expires_at <= now()'
-);
+  perform cron.schedule(
+    'echora-rate-limit-expired-cleanup',
+    '0 * * * *',
+    'delete from public.rate_limit_buckets where expires_at <= now()'
+  );
+end
+$$;
