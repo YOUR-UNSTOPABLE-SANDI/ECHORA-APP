@@ -4,10 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#F7E4E9">
-    <meta name="description" content="Leave a thought. Receive an echo." data-i18n-content="page.description">
+    <meta name="description" content="Leave a thought-Receive an echo...--Write what is on your mind without a public profile.Share an anonymous thought, return with your private access code, and read responses from strangers..." data-i18n-content="page.description">
+    <link rel="canonical" href="https://askaechora.vercel.app/" />
     <title data-i18n="page.title">Ask A Echora</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ask A Echora" />
+    <meta property="og:title" content="Ask A Echora —Leave a thought-Receive an echo -- Anonymous Thoughts & Thoughtful Replies" />
+    <meta property="og:description" content="A quiet place to leave an anonymous thought and return with a private access code for replies." />
+    <meta property="og:url" content="https://askaechora.vercel.app/" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script src="config.js"></script>
     <script src="i18n.js" defer></script>
     <script src="theme.js" defer></script>
@@ -148,11 +155,45 @@
           <div id="connection-notice" class="notice" role="status" hidden></div>
 
           <div class="hero-actions">
-            <button id="hero-compose-button" class="hero-cta" type="button" data-action-target="compose" aria-controls="compose">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4.5-1 9.8-9.8a2.1 2.1 0 0 0-3-3L5.5 16z"/></svg>
-              <span data-i18n="hero.cta">Leave a Thought</span>
-              <span class="hero-cta-arrow" aria-hidden="true">→</span>
-            </button>
+            <div class="hero-cta-dropdown" id="hero-action-dropdown">
+              <div class="hero-cta-split">
+                <button
+                  id="hero-action-toggle"
+                  class="hero-cta-trigger"
+                  type="button"
+                  aria-label="More actions"
+                  data-i18n-aria-label="hero.actionMenu"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="hero-action-menu"
+                >
+                  <svg class="hero-cta-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <span class="hero-cta-divider" aria-hidden="true"></span>
+                <button id="hero-compose-button" class="hero-cta" type="button" data-action-target="compose" aria-controls="compose">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l4.5-1 9.8-9.8a2.1 2.1 0 0 0-3-3L5.5 16z"/></svg>
+                  <span data-i18n="hero.cta">Leave a Thought</span>
+                  <span class="hero-cta-arrow" aria-hidden="true">→</span>
+                </button>
+              </div>
+              <div
+                id="hero-action-menu"
+                class="hero-action-menu"
+                role="menu"
+                aria-label="More actions"
+                data-i18n-aria-label="hero.actionMenu"
+                hidden
+              >
+                <button class="hero-action-menu-item" type="button" role="menuitem" data-hero-action-target="discover">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg>
+                  <span data-i18n="actions.discover">Discover a Thought</span>
+                </button>
+                <button class="hero-action-menu-item" type="button" role="menuitem" data-hero-action-target="my-echoes">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 8.7c0 4.3-8.8 10-8.8 10s-8.8-5.7-8.8-10A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.8 2.1Z"/></svg>
+                  <span data-i18n="actions.echoes">Receive My Echoes</span>
+                </button>
+              </div>
+            </div>
             <button id="demo-open" class="hero-demo-button" type="button" aria-haspopup="dialog" aria-controls="demo-dialog">
               <span class="hero-demo-play" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="m9 6 10 6-10 6z"/></svg>

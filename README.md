@@ -69,3 +69,12 @@ The site stays in setup mode until `config.js` contains valid Supabase settings.
 - Access codes have 144 bits of randomness. Only their SHA-256 hashes are stored.
 - The browser token is pseudonymous, not proof of a real-world person. Clearing browser storage can create a new token and bypass per-browser limits; shared global caps are not identity-based and may throttle all visitors when reached.
 - Rate limiting does not use IP addresses. Global counters are action-level totals; per-browser counters store only a hash of the visitor token and are deleted hourly after their windows expire.
+
+## Policies and safety documents
+
+- [Privacy Policy](./PRIVACY_POLICY.md) — draft; complete operator/contact, age, retention, provider, and jurisdiction details before publishing.
+- [Terms of Use](./TERMS_OF_USE.md) — draft; requires operator and jurisdiction review.
+- [User Guidelines](./USER_GUIDELINES.md) — expected visitor behavior and service limitations.
+- [Safety Protocol](./SAFETY_PROTOCOL.md) — operator working procedure, not an implemented reporting or moderation feature.
+
+The current site has no in-product report button, moderation queue, or self-service deletion. Publishing these documents alone does not add those features or create a staffed response process.

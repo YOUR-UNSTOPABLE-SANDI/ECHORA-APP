@@ -6,6 +6,10 @@
   const closeButton = document.querySelector("#menu-close");
   const feedback = document.querySelector("#menu-feedback");
   const heroComposeButton = document.querySelector("#hero-compose-button");
+  const heroActionDropdown = document.querySelector("#hero-action-dropdown");
+  const heroActionToggle = document.querySelector("#hero-action-toggle");
+  const heroActionMenu = document.querySelector("#hero-action-menu");
+  const heroActionMenuItems = Array.from(heroActionMenu.querySelectorAll("[data-hero-action-target]"));
   const demo = document.querySelector("#demo-dialog");
   const demoOpenButton = document.querySelector("#demo-open");
   const demoCloseButton = document.querySelector("#demo-close");
@@ -22,6 +26,7 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const transitionDuration = reducedMotion.matches ? 0 : 280;
   let closeTimer;
+  let heroActionMenuCloseTimer;
 
   const menuMessages = {
     faq: "drawer.info.faq",
@@ -169,12 +174,100 @@
     }, transitionDuration);
   }
 
+  function openHeroActionMenu(focusIndex) {
+    window.clearTimeout(heroActionMenuCloseTimer);
+    heroActionMenu.hidden = false;
+    heroActionMenu.removeAttribute("inert");
+    heroActionToggle.setAttribute("aria-expanded", "true");
+    window.requestAnimationFrame(function () {
+      if (heroActionMenu.hidden || heroActionToggle.getAttribute("aria-expanded") !== "true") {
+        return;
+      }
+      heroActionMenu.dataset.open = "true";
+      const item = heroActionMenuItems[focusIndex] || heroActionMenuItems[0];
+      item.focus();
+    });
+  }
+
+  function closeHeroActionMenu(restoreFocus) {
+    if (heroActionMenu.hidden || heroActionToggle.getAttribute("aria-expanded") !== "true") {
+      return;
+    }
+
+    heroActionToggle.setAttribute("aria-expanded", "false");
+    heroActionMenu.dataset.open = "false";
+    heroActionMenu.setAttribute("inert", "");
+    if (restoreFocus) {
+      heroActionToggle.focus();
+    }
+    window.clearTimeout(heroActionMenuCloseTimer);
+    heroActionMenuCloseTimer = window.setTimeout(function () {
+      heroActionMenu.hidden = true;
+      delete heroActionMenu.dataset.open;
+    }, reducedMotion.matches ? 0 : 180);
+  }
+
   openButton.addEventListener("click", openMenu);
   closeButton.addEventListener("click", function () {
     closeMenu(true);
   });
   heroComposeButton.addEventListener("click", function () {
+    closeHeroActionMenu(false);
     showAction(heroComposeButton.dataset.actionTarget, true);
+  });
+  heroActionToggle.addEventListener("click", function () {
+    if (heroActionToggle.getAttribute("aria-expanded") === "true") {
+      closeHeroActionMenu(true);
+    } else {
+      openHeroActionMenu(0);
+    }
+  });
+  heroActionToggle.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      openHeroActionMenu(event.key === "ArrowUp" ? heroActionMenuItems.length - 1 : 0);
+    }
+  });
+  heroActionMenuItems.forEach(function (item) {
+    item.addEventListener("click", function () {
+      closeHeroActionMenu(false);
+      showAction(item.dataset.heroActionTarget, true);
+    });
+  });
+  heroActionMenu.addEventListener("keydown", function (event) {
+    const currentIndex = heroActionMenuItems.indexOf(document.activeElement);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeHeroActionMenu(true);
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      const nextIndex = (currentIndex + direction + heroActionMenuItems.length) % heroActionMenuItems.length;
+      heroActionMenuItems[nextIndex].focus();
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      heroActionMenuItems[event.key === "Home" ? 0 : heroActionMenuItems.length - 1].focus();
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      closeHeroActionMenu(false);
+      (event.shiftKey ? heroComposeButton : demoOpenButton).focus();
+    }
+  });
+  heroActionDropdown.addEventListener("focusout", function (event) {
+    if (!heroActionDropdown.contains(event.relatedTarget)) {
+      closeHeroActionMenu(false);
+    }
+  });
+  heroActionDropdown.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && heroActionToggle.getAttribute("aria-expanded") === "true") {
+      event.preventDefault();
+      closeHeroActionMenu(true);
+    }
+  });
+  document.addEventListener("pointerdown", function (event) {
+    if (!heroActionDropdown.contains(event.target)) {
+      closeHeroActionMenu(false);
+    }
   });
   demoOpenButton.addEventListener("click", function () {
     demo.showModal();
