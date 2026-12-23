@@ -20,6 +20,7 @@
     <script src="theme.js" defer></script>
     <script src="navigation.js" defer></script>
     <script src="app.js" defer></script>
+    <script src="legal.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
@@ -316,7 +317,242 @@
           </p>
         </div>
       </section>
+
+      <section id="how-it-works" class="content-section how-section" aria-labelledby="how-title">
+        <div class="section-shell">
+          <div class="section-header reveal-on-scroll">
+            <p class="eyebrow" data-i18n="how.eyebrow">How an echo travels</p>
+            <h2 id="how-title" class="section-title" data-i18n="how.title">Three quiet steps, no profile required.</h2>
+            <p class="section-lead" data-i18n="how.lead">Share what weighs on you, offer perspective to someone else, and return only with your private code.</p>
+          </div>
+          <div class="journey-grid">
+            <article class="journey-card reveal-on-scroll" data-reveal-delay="1">
+              <div class="journey-card-top">
+                <span class="journey-step">01</span>
+                <span class="journey-tag" data-i18n="how.step1Tag">Up to 2,000 chars</span>
+              </div>
+              <h3 data-i18n="how.step1Title">Leave a thought</h3>
+              <p data-i18n="how.step1Copy">Write freely without creating an account. You receive a one-time 36-character private access code—save it immediately.</p>
+              <button class="journey-link" type="button" data-jump-action="compose">
+                <span data-i18n="how.step1Cta">Write a thought</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </article>
+            <article class="journey-card reveal-on-scroll" data-reveal-delay="2">
+              <div class="journey-card-top">
+                <span class="journey-step">02</span>
+                <span class="journey-tag" data-i18n="how.step2Tag">5 at a time</span>
+              </div>
+              <h3 data-i18n="how.step2Title">Discover &amp; respond</h3>
+              <p data-i18n="how.step2Copy">Draw a randomized batch of up to five thoughts from strangers and leave one thoughtful response per thought.</p>
+              <button class="journey-link" type="button" data-jump-action="discover">
+                <span data-i18n="how.step2Cta">Discover thoughts</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </article>
+            <article class="journey-card reveal-on-scroll" data-reveal-delay="3">
+              <div class="journey-card-top">
+                <span class="journey-step">03</span>
+                <span class="journey-tag" data-i18n="how.step3Tag">Private retrieval</span>
+              </div>
+              <h3 data-i18n="how.step3Title">Receive your echoes</h3>
+              <p data-i18n="how.step3Copy">Return anytime with your access code to read replies. Replies are never shown in the public discovery feed.</p>
+              <button class="journey-link" type="button" data-jump-action="my-echoes">
+                <span data-i18n="how.step3Cta">Open my echoes</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="ethos" class="content-section ethos-section" aria-labelledby="ethos-title">
+        <div class="section-shell">
+          <div class="section-header reveal-on-scroll">
+            <p class="eyebrow" data-i18n="ethos.eyebrow">Quiet by design</p>
+            <h2 id="ethos-title" class="section-title" data-i18n="ethos.title">Clear boundaries, honest privacy.</h2>
+            <p class="section-lead" data-i18n="ethos.lead">Built to feel calm and straightforward—without hidden profiles, public feeds of replies, or overstated promises.</p>
+          </div>
+          <div class="ethos-grid">
+            <article class="ethos-card reveal-on-scroll" data-reveal-delay="1">
+              <div class="ethos-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
+              </div>
+              <h3 data-i18n="ethos.card1Title">Pseudonymous by default</h3>
+              <p data-i18n="ethos.card1Copy">No sign-up, username, or email is required. Your browser keeps only a random visitor token for rate limits and duplicate-reply checks.</p>
+            </article>
+            <article class="ethos-card reveal-on-scroll" data-reveal-delay="2">
+              <div class="ethos-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              </div>
+              <h3 data-i18n="ethos.card2Title">Hashed access codes</h3>
+              <p data-i18n="ethos.card2Copy">Your 144-bit access code is shown once and stored only as a SHA-256 hash. Treat it as a private key—anyone with it can read replies.</p>
+            </article>
+            <article class="ethos-card reveal-on-scroll" data-reveal-delay="3">
+              <div class="ethos-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+              </div>
+              <h3 data-i18n="ethos.card3Title">Abuse &amp; spam safeguards</h3>
+              <p data-i18n="ethos.card3Copy">Server-side rate caps and risk-triggered human verification protect capacity without using IP addresses in application rate limits.</p>
+            </article>
+            <article class="ethos-card reveal-on-scroll" data-reveal-delay="4">
+              <div class="ethos-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>
+              </div>
+              <h3 data-i18n="ethos.card4Title">Know the limits</h3>
+              <p data-i18n="ethos.card4Copy">Echora is not continuously monitored, has no self-service delete or report button, and is not a crisis or emergency service.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="guide" class="content-section guide-section" aria-labelledby="guide-title">
+        <div class="section-shell">
+          <div class="section-header reveal-on-scroll">
+            <p class="eyebrow" data-i18n="guide.eyebrow">Guide &amp; FAQ</p>
+            <h2 id="guide-title" class="section-title" data-i18n="guide.title">Before you leave a thought.</h2>
+          </div>
+          <div class="faq-list">
+            <details class="faq-item reveal-on-scroll" data-reveal-delay="1">
+              <summary>
+                <span data-i18n="guide.q1">What happens if I lose my private access code?</span>
+                <svg class="faq-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <div class="faq-answer">
+                <p data-i18n="guide.a1">Only a SHA-256 hash of your access code is stored in the database, so the original code cannot be recovered or reset. Save it somewhere safe right after posting.</p>
+              </div>
+            </details>
+            <details class="faq-item reveal-on-scroll" data-reveal-delay="2">
+              <summary>
+                <span data-i18n="guide.q2">Who can read my thought and its replies?</span>
+                <svg class="faq-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <div class="faq-answer">
+                <p data-i18n="guide.a2">Thoughts may be shown to other visitors through randomized discovery. Replies are not shown in discovery, but anyone who possesses your access code can retrieve both the thought and its replies. Never include identifying or sensitive personal details.</p>
+              </div>
+            </details>
+            <details class="faq-item reveal-on-scroll" data-reveal-delay="3">
+              <summary>
+                <span data-i18n="guide.q3">Can I edit or delete a thought or response?</span>
+                <svg class="faq-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <div class="faq-answer">
+                <p data-i18n="guide.a3">The current website does not offer self-service editing or deletion, and there is no automatic expiry for thoughts or replies. Please review your words carefully before submitting.</p>
+              </div>
+            </details>
+            <details class="faq-item reveal-on-scroll" data-reveal-delay="4">
+              <summary>
+                <span data-i18n="guide.q4">Is Ask A Echora a crisis or counseling service?</span>
+                <svg class="faq-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <div class="faq-answer">
+                <p data-i18n="guide.a4">No. Echora is not monitored in real time and is not a medical, legal, counseling, or emergency service. If you or someone else is in immediate danger, please contact local emergency services or a qualified crisis helpline.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="footer-shell">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="wordmark footer-wordmark" href="#home">ASK A ECHORA<span>.</span></a>
+            <p class="footer-tagline" data-i18n="footer.tagline">Leave a thought. Receive an echo. A quiet space for anonymous, thoughtful exchange.</p>
+            <p class="footer-safety-note" data-i18n="footer.safetyNote">Not a crisis or monitored service. In an emergency, contact local emergency services.</p>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="footer.exploreTitle">Explore</h3>
+            <ul>
+              <li><button type="button" class="footer-link-btn" data-jump-action="compose" data-i18n="actions.compose">Leave a Thought</button></li>
+              <li><button type="button" class="footer-link-btn" data-jump-action="discover" data-i18n="actions.discover">Discover a Thought</button></li>
+              <li><button type="button" class="footer-link-btn" data-jump-action="my-echoes" data-i18n="actions.echoes">Receive My Echoes</button></li>
+              <li><a class="footer-link" href="#how-it-works" data-i18n="how.eyebrow">How an echo travels</a></li>
+              <li><a class="footer-link" href="#guide" data-i18n="guide.eyebrow">Guide &amp; FAQ</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3 data-i18n="footer.policiesTitle">Trust &amp; Policies</h3>
+            <ul>
+              <li><button type="button" class="footer-link-btn" data-open-policy="privacy" data-i18n="policy.tab.privacy">Privacy Policy</button></li>
+              <li><button type="button" class="footer-link-btn" data-open-policy="terms" data-i18n="policy.tab.terms">Terms of Use</button></li>
+              <li><button type="button" class="footer-link-btn" data-open-policy="guidelines" data-i18n="policy.tab.guidelines">User Guidelines</button></li>
+              <li><button type="button" class="footer-link-btn" data-open-policy="safety" data-i18n="policy.tab.safety">Safety Protocol</button></li>
+              <li><button type="button" class="footer-link-btn" id="reopen-agreement" data-i18n="footer.reviewAgreement">Entry Agreement</button></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <p data-i18n="footer.copyright">Ask A Echora — Anonymous thoughts &amp; thoughtful replies.</p>
+          <p class="footer-meta" data-i18n="footer.notice">Hosted as static web pages with server-side API protection. See Privacy Policy for provider details.</p>
+        </div>
+      </div>
+    </footer>
+
+    <dialog id="agreement-dialog" class="agreement-dialog" aria-labelledby="agreement-title" aria-describedby="agreement-desc">
+      <div class="agreement-card">
+        <p class="eyebrow" data-i18n="agreement.eyebrow">Before you enter</p>
+        <h2 id="agreement-title" data-i18n="agreement.title">Privacy, Terms &amp; Community Agreement</h2>
+        <p id="agreement-desc" class="agreement-lead" data-i18n="agreement.lead">Please review and accept our Privacy Policy, Terms of Use, and User Guidelines to use Ask A Echora.</p>
+
+        <ul class="agreement-points">
+          <li>
+            <strong data-i18n="agreement.point1Title">Anonymous, not confidential:</strong>
+            <span data-i18n="agreement.point1Copy">Thoughts may be shown to other visitors via randomized discovery. Never share personal, identifying, financial, or sensitive details.</span>
+          </li>
+          <li>
+            <strong data-i18n="agreement.point2Title">Access code &amp; browser storage:</strong>
+            <span data-i18n="agreement.point2Copy">Your private access code is shown once and stored as a hash. Your browser stores a random visitor token and preferences locally. There is no self-service editing or deletion.</span>
+          </li>
+          <li>
+            <strong data-i18n="agreement.point3Title">Respectful conduct &amp; no crisis monitoring:</strong>
+            <span data-i18n="agreement.point3Copy">Harassment, doxxing, harmful or unlawful content, and API abuse are prohibited. Echora is not continuously monitored and is not an emergency or counseling service.</span>
+          </li>
+        </ul>
+
+        <div class="agreement-doc-links" role="group" aria-label="Full policy documents">
+          <button type="button" class="policy-pill" data-open-policy="privacy" data-i18n="policy.tab.privacy">Privacy Policy</button>
+          <button type="button" class="policy-pill" data-open-policy="terms" data-i18n="policy.tab.terms">Terms of Use</button>
+          <button type="button" class="policy-pill" data-open-policy="guidelines" data-i18n="policy.tab.guidelines">User Guidelines</button>
+          <button type="button" class="policy-pill" data-open-policy="safety" data-i18n="policy.tab.safety">Safety Protocol</button>
+        </div>
+
+        <label class="agreement-check">
+          <input type="checkbox" id="agreement-checkbox">
+          <span data-i18n="agreement.checkbox">I have read and agree to the Privacy Policy, Terms of Use, and User Guidelines, and understand that Ask A Echora is not a crisis or monitored service.</span>
+        </label>
+
+        <div class="agreement-actions">
+          <button type="button" id="agreement-decline" class="button button-secondary agreement-decline" data-i18n="agreement.decline">Decline &amp; Leave Site</button>
+          <button type="button" id="agreement-accept" class="button button-primary agreement-accept" disabled data-i18n="agreement.accept">Accept &amp; Enter</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="policy-dialog" class="policy-dialog" aria-labelledby="policy-dialog-title">
+      <div class="policy-card">
+        <div class="policy-header">
+          <div>
+            <p class="eyebrow" data-i18n="policy.eyebrow">Documentation</p>
+            <h2 id="policy-dialog-title" data-i18n="policy.title">Policies &amp; Guidelines</h2>
+          </div>
+          <button id="policy-close" class="demo-close policy-close" type="button" aria-label="Close policies">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+        <div class="policy-tabs" role="tablist" aria-label="Policy sections">
+          <button type="button" role="tab" class="policy-tab" data-policy-tab="privacy" aria-selected="true" data-i18n="policy.tab.privacy">Privacy Policy</button>
+          <button type="button" role="tab" class="policy-tab" data-policy-tab="terms" aria-selected="false" data-i18n="policy.tab.terms">Terms of Use</button>
+          <button type="button" role="tab" class="policy-tab" data-policy-tab="guidelines" aria-selected="false" data-i18n="policy.tab.guidelines">User Guidelines</button>
+          <button type="button" role="tab" class="policy-tab" data-policy-tab="safety" aria-selected="false" data-i18n="policy.tab.safety">Safety Protocol</button>
+        </div>
+        <div id="policy-body" class="policy-body" tabindex="0"></div>
+      </div>
+    </dialog>
 
     <script>
       window.va = window.va || function () {

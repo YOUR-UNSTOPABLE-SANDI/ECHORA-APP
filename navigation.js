@@ -356,10 +356,36 @@
 
   menu.querySelectorAll("[data-menu-info]").forEach(function (button) {
     button.addEventListener("click", function () {
-      const messageKey = menuMessages[button.dataset.menuInfo];
+      const infoType = button.dataset.menuInfo;
+      if (infoType === "faq" || infoType === "guide") {
+        closeMenu(false);
+        window.setTimeout(function () {
+          const guideSection = document.querySelector("#guide");
+          if (guideSection) {
+            guideSection.scrollIntoView({
+              behavior: reducedMotion.matches ? "auto" : "smooth",
+              block: "start",
+            });
+          }
+        }, transitionDuration);
+        return;
+      }
+      if ((infoType === "contact" || infoType === "moderator") && window.EchoraLegal) {
+        closeMenu(false);
+        window.setTimeout(function () {
+          window.EchoraLegal.openPolicy(infoType === "moderator" ? "safety" : "terms");
+        }, transitionDuration);
+        return;
+      }
+      const messageKey = menuMessages[infoType];
       feedback.dataset.i18n = messageKey;
       feedback.textContent = window.EchoraI18n.t(messageKey);
       feedback.hidden = false;
     });
   });
+
+  window.EchoraNav = {
+    showAction: showAction,
+    clearAction: clearAction,
+  };
 })();
