@@ -2659,21 +2659,19 @@ html[data-theme="dark"] .menu-footer {
 .how-section {
   position: relative;
   overflow: hidden;
+  padding-top: clamp(4.5rem, 8vw, 7rem);
   background:
-    radial-gradient(ellipse 70% 50% at 15% 20%, rgba(152, 84, 109, 0.22), transparent 65%),
-    radial-gradient(ellipse 60% 45% at 88% 80%, rgba(110, 45, 64, 0.24), transparent 60%),
-    linear-gradient(180deg, rgba(34, 13, 24, 0.58) 0%, rgba(44, 18, 32, 0.86) 100%);
-  backdrop-filter: blur(8px);
+    radial-gradient(ellipse 70% 50% at 15% 30%, rgba(152, 84, 109, 0.16), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 88% 80%, rgba(110, 45, 64, 0.18), transparent 60%),
+    linear-gradient(180deg, rgba(34, 13, 24, 0) 0%, rgba(34, 13, 24, 0.52) 22%, rgba(36, 15, 27, 0.84) 100%);
 }
 
 .ethos-section {
   position: relative;
   overflow: hidden;
-  border-top: 1px solid rgba(231, 169, 186, 0.16);
   background:
-    radial-gradient(circle at 82% 25%, rgba(194, 124, 146, 0.14), transparent 48%),
-    rgba(30, 12, 22, 0.92);
-  backdrop-filter: blur(12px);
+    radial-gradient(circle at 82% 25%, rgba(194, 124, 146, 0.12), transparent 48%),
+    linear-gradient(180deg, rgba(36, 15, 27, 0.84) 0%, rgba(30, 12, 22, 0.92) 100%);
 }
 
 .ethos-ambient {
@@ -2690,10 +2688,9 @@ html[data-theme="dark"] .menu-footer {
 .guide-section {
   position: relative;
   overflow: hidden;
-  border-top: 1px solid rgba(231, 169, 186, 0.16);
   background:
-    radial-gradient(ellipse 55% 60% at 20% 70%, rgba(110, 45, 64, 0.2), transparent 65%),
-    linear-gradient(180deg, rgba(44, 18, 32, 0.92) 0%, rgba(27, 11, 20, 0.97) 100%);
+    radial-gradient(ellipse 55% 60% at 20% 70%, rgba(110, 45, 64, 0.16), transparent 65%),
+    linear-gradient(180deg, rgba(30, 12, 22, 0.92) 0%, #1B0B14 100%);
 }
 
 .section-shell {
@@ -3207,6 +3204,24 @@ html[data-theme="dark"] .menu-footer {
   color: rgba(231, 169, 186, 0.72);
   font-size: 0.8rem;
   line-height: 1.5;
+}
+
+.footer-privacy-note {
+  width: auto;
+  max-width: 40ch;
+  justify-content: flex-start;
+  align-items: flex-start;
+  margin: 1rem 0 0;
+  color: rgba(247, 228, 233, 0.82);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: left;
+  text-shadow: none;
+  animation: none;
+}
+
+.footer-privacy-note svg {
+  margin-top: 0.15rem;
 }
 
 .footer-col h3 {
