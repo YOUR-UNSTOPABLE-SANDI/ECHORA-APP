@@ -325,43 +325,68 @@
             <h2 id="how-title" class="section-title" data-i18n="how.title">Three quiet steps, no profile required.</h2>
             <p class="section-lead" data-i18n="how.lead">Share what weighs on you, offer perspective to someone else, and return only with your private code.</p>
           </div>
-          <div class="journey-grid">
-            <article class="journey-card reveal-on-scroll" data-reveal-delay="1">
-              <div class="journey-card-top">
-                <span class="journey-step">01</span>
-                <span class="journey-tag" data-i18n="how.step1Tag">Up to 2,000 chars</span>
-              </div>
-              <h3 data-i18n="how.step1Title">Leave a thought</h3>
-              <p data-i18n="how.step1Copy">Write freely without creating an account. You receive a one-time 36-character private access code—save it immediately.</p>
-              <button class="journey-link" type="button" data-jump-action="compose">
-                <span data-i18n="how.step1Cta">Write a thought</span>
-                <span aria-hidden="true">→</span>
-              </button>
-            </article>
-            <article class="journey-card reveal-on-scroll" data-reveal-delay="2">
-              <div class="journey-card-top">
-                <span class="journey-step">02</span>
-                <span class="journey-tag" data-i18n="how.step2Tag">5 at a time</span>
-              </div>
-              <h3 data-i18n="how.step2Title">Discover &amp; respond</h3>
-              <p data-i18n="how.step2Copy">Draw a randomized batch of up to five thoughts from strangers and leave one thoughtful response per thought.</p>
-              <button class="journey-link" type="button" data-jump-action="discover">
-                <span data-i18n="how.step2Cta">Discover thoughts</span>
-                <span aria-hidden="true">→</span>
-              </button>
-            </article>
-            <article class="journey-card reveal-on-scroll" data-reveal-delay="3">
-              <div class="journey-card-top">
-                <span class="journey-step">03</span>
-                <span class="journey-tag" data-i18n="how.step3Tag">Private retrieval</span>
-              </div>
-              <h3 data-i18n="how.step3Title">Receive your echoes</h3>
-              <p data-i18n="how.step3Copy">Return anytime with your access code to read replies. Replies are never shown in the public discovery feed.</p>
-              <button class="journey-link" type="button" data-jump-action="my-echoes">
-                <span data-i18n="how.step3Cta">Open my echoes</span>
-                <span aria-hidden="true">→</span>
-              </button>
-            </article>
+          <div class="journey-stack">
+            <button class="journey-card reveal-on-scroll" type="button" data-jump-action="compose" data-reveal-delay="1">
+              <span class="journey-icon-wrap" aria-hidden="true">
+                <svg class="journey-svg" viewBox="0 0 96 76" fill="none">
+                  <ellipse cx="48" cy="40" rx="34" ry="13" transform="rotate(-18 48 40)" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.4" />
+                  <path d="M74 14l1.6 4.4L80 20l-4.4 1.6L74 26l-1.6-4.4L68 20l4.4-1.6L74 14Z" fill="currentColor" fill-opacity="0.9" />
+                  <rect x="24" y="18" width="44" height="32" rx="9" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.4" />
+                  <path d="M35 50v8l9-8" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+                  <circle cx="37" cy="34" r="2.4" fill="currentColor" />
+                  <circle cx="46" cy="34" r="2.4" fill="currentColor" />
+                  <circle cx="55" cy="34" r="2.4" fill="currentColor" />
+                </svg>
+              </span>
+              <span class="journey-divider" aria-hidden="true"></span>
+              <span class="journey-copy">
+                <h3 data-i18n="how.step1Title">Leave a thought</h3>
+                <p data-i18n="how.step1Copy">Write freely without creating an account. You receive a one-time 36-character private access code—save it immediately.</p>
+              </span>
+              <span class="journey-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+              </span>
+            </button>
+
+            <button class="journey-card reveal-on-scroll" type="button" data-jump-action="discover" data-reveal-delay="2">
+              <span class="journey-icon-wrap" aria-hidden="true">
+                <svg class="journey-svg" viewBox="0 0 96 76" fill="none">
+                  <ellipse cx="48" cy="40" rx="34" ry="13" transform="rotate(-18 48 40)" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.4" />
+                  <path d="M74 14l1.6 4.4L80 20l-4.4 1.6L74 26l-1.6-4.4L68 20l4.4-1.6L74 14Z" fill="currentColor" fill-opacity="0.9" />
+                  <circle cx="42" cy="34" r="15" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.6" />
+                  <circle cx="42" cy="34" r="9.5" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.3" />
+                  <path d="M53.5 45.5 66 58" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span class="journey-divider" aria-hidden="true"></span>
+              <span class="journey-copy">
+                <h3 data-i18n="how.step2Title">Discover a thought</h3>
+                <p data-i18n="how.step2Copy">Browse a random batch of up to five thoughts from strangers and leave one thoughtful response per thought.</p>
+              </span>
+              <span class="journey-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+              </span>
+            </button>
+
+            <button class="journey-card reveal-on-scroll" type="button" data-jump-action="my-echoes" data-reveal-delay="3">
+              <span class="journey-icon-wrap" aria-hidden="true">
+                <svg class="journey-svg" viewBox="0 0 96 76" fill="none">
+                  <ellipse cx="48" cy="43" rx="34" ry="13" transform="rotate(-18 48 43)" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.4" />
+                  <path d="M74 17l1.6 4.4L80 23l-4.4 1.6L74 29l-1.6-4.4L68 23l4.4-1.6L74 17Z" fill="currentColor" fill-opacity="0.9" />
+                  <path d="M35 16l-2-6M45 14V7M55 16l2-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                  <rect x="25" y="25" width="42" height="29" rx="6" transform="rotate(-7 46 39.5)" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.4" />
+                  <path d="M26 29l20 13 20-18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="journey-divider" aria-hidden="true"></span>
+              <span class="journey-copy">
+                <h3 data-i18n="how.step3Title">Receive your echoes</h3>
+                <p data-i18n="how.step3Copy">Return anytime with your access code to read replies. Replies are never shown in the public discovery feed.</p>
+              </span>
+              <span class="journey-arrow" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+              </span>
+            </button>
           </div>
         </div>
       </section>
