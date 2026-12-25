@@ -392,12 +392,52 @@
       </section>
 
       <section id="ethos" class="content-section ethos-section" aria-labelledby="ethos-title">
-        <div class="section-shell">
-          <div class="section-header reveal-on-scroll">
-            <p class="eyebrow" data-i18n="ethos.eyebrow">Quiet by design</p>
-            <h2 id="ethos-title" class="section-title" data-i18n="ethos.title">Clear boundaries, honest privacy.</h2>
-            <p class="section-lead" data-i18n="ethos.lead">Built to feel calm and straightforward—without hidden profiles, public feeds of replies, or overstated promises.</p>
+        <div class="ethos-ambient" aria-hidden="true"></div>
+        <div class="section-shell ethos-layout">
+          <div class="ethos-showcase reveal-on-scroll">
+            <div class="section-header">
+              <p class="eyebrow" data-i18n="ethos.eyebrow">Quiet by design</p>
+              <h2 id="ethos-title" class="section-title" data-i18n="ethos.title">Clear boundaries, honest privacy.</h2>
+              <p class="section-lead" data-i18n="ethos.lead">Built to feel calm and straightforward—without hidden profiles, public feeds of replies, or overstated promises.</p>
+            </div>
+
+            <div class="ethos-diagram" aria-hidden="true">
+              <svg class="ethos-diagram-svg" viewBox="0 0 420 170" fill="none">
+                <defs>
+                  <linearGradient id="echora-flow-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#C27C92" stop-opacity="0.2" />
+                    <stop offset="50%" stop-color="#E7A9BA" stop-opacity="0.9" />
+                    <stop offset="100%" stop-color="#C27C92" stop-opacity="0.2" />
+                  </linearGradient>
+                </defs>
+                <path class="diagram-track" d="M88 85 C150 45, 270 125, 332 85" stroke="url(#echora-flow-grad)" stroke-width="2" stroke-dasharray="6 6" />
+                <circle class="diagram-pulse" r="4.5" fill="#F7E4E9">
+                  <animateMotion dur="3.6s" repeatCount="indefinite" path="M88 85 C150 45, 270 125, 332 85" />
+                </circle>
+                <g transform="translate(36, 45)">
+                  <rect x="0" y="0" width="80" height="80" rx="22" fill="#381A27" fill-opacity="0.85" stroke="#E7A9BA" stroke-opacity="0.4" stroke-width="1.5" />
+                  <circle cx="40" cy="34" r="10" stroke="#E7A9BA" stroke-width="2" />
+                  <path d="M24 58c3-8 29-8 32 0" stroke="#E7A9BA" stroke-width="2" stroke-linecap="round" />
+                </g>
+                <g transform="translate(170, 55)">
+                  <rect x="0" y="0" width="80" height="60" rx="16" fill="#6E2D40" fill-opacity="0.45" stroke="#E7A9BA" stroke-opacity="0.5" stroke-width="1.5" />
+                  <path d="M28 30h24M40 18v24" stroke="#F7E4E9" stroke-opacity="0.35" stroke-width="1.2" />
+                  <rect x="30" y="22" width="20" height="16" rx="4" fill="#381A27" stroke="#E7A9BA" stroke-width="1.8" />
+                </g>
+                <g transform="translate(304, 45)">
+                  <rect x="0" y="0" width="80" height="80" rx="22" fill="#381A27" fill-opacity="0.85" stroke="#E7A9BA" stroke-opacity="0.4" stroke-width="1.5" />
+                  <path d="M40 20 24 27v13c0 10.5 6.8 19.6 16 23 9.2-3.4 16-12.5 16-23V27L40 20Z" stroke="#E7A9BA" stroke-width="2" />
+                  <path d="m33 41 5 5 9-9" stroke="#F7E4E9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+              </svg>
+              <div class="ethos-stats">
+                <span class="ethos-stat-pill" data-i18n="ethos.stat1">0 Accounts</span>
+                <span class="ethos-stat-pill" data-i18n="ethos.stat2">144-bit Code</span>
+                <span class="ethos-stat-pill" data-i18n="ethos.stat3">SHA-256 Hash</span>
+              </div>
+            </div>
           </div>
+
           <div class="ethos-grid">
             <article class="ethos-card reveal-on-scroll" data-reveal-delay="1">
               <div class="ethos-icon" aria-hidden="true">
@@ -432,10 +472,22 @@
       </section>
 
       <section id="guide" class="content-section guide-section" aria-labelledby="guide-title">
-        <div class="section-shell">
-          <div class="section-header reveal-on-scroll">
-            <p class="eyebrow" data-i18n="guide.eyebrow">Guide &amp; FAQ</p>
-            <h2 id="guide-title" class="section-title" data-i18n="guide.title">Before you leave a thought.</h2>
+        <div class="section-shell guide-layout">
+          <div class="guide-aside reveal-on-scroll">
+            <div class="section-header">
+              <p class="eyebrow" data-i18n="guide.eyebrow">Guide &amp; FAQ</p>
+              <h2 id="guide-title" class="section-title" data-i18n="guide.title">Before you leave a thought.</h2>
+            </div>
+            <div class="guide-echo-card">
+              <div class="echo-rings" aria-hidden="true">
+                <span class="echo-ring echo-ring-1"></span>
+                <span class="echo-ring echo-ring-2"></span>
+                <span class="echo-ring echo-ring-3"></span>
+                <svg class="echo-center-icon" viewBox="0 0 24 24"><path d="M20.8 8.7c0 4.3-8.8 10-8.8 10s-8.8-5.7-8.8-10A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.8 2.1Z"/></svg>
+              </div>
+              <p class="guide-echo-copy" data-i18n="guide.callout">Every thought is anonymous, every reply is private to your access code. Take a breath, write kindly, and keep your code safe.</p>
+              <button type="button" class="button button-secondary guide-policy-btn" data-open-policy="privacy" data-i18n="guide.readPolicies">Read Full Policies</button>
+            </div>
           </div>
           <div class="faq-list">
             <details class="faq-item reveal-on-scroll" data-reveal-delay="1">
