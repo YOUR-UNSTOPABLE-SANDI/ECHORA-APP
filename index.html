@@ -259,7 +259,21 @@
                   <button class="button button-primary" type="submit"><span data-i18n="compose.submit">Leave your thought</span> <span aria-hidden="true">→</span></button>
                 </div>
               </form>
+              <div class="code-mock-card" aria-label="Example access code format">
+                <div class="code-mock-header">
+                  <span class="code-mock-badge" data-i18n="compose.mockBadge">Example format • Shown once after posting</span>
+                </div>
+                <div class="code-mock-row">
+                  <code class="code-mock-sample" aria-hidden="true">a3f9c2e81b4d7096e5a12f8c3d7b9041e6f2</code>
+                  <span class="code-mock-tag" data-i18n="compose.mockTag">36 chars</span>
+                </div>
+                <p class="code-mock-warning" data-i18n="compose.mockWarning">Back up your code before closing or refreshing this tab—lost codes cannot be recovered.</p>
+              </div>
               <div id="post-result" class="result-card" role="status" hidden>
+                <div class="save-warning-banner">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6z"/><path d="M12 8v4m0 4h.01"/></svg>
+                  <span data-i18n="compose.saveBanner">One-time key: copy or write this down before leaving or refreshing this page.</span>
+                </div>
                 <h3 data-i18n="compose.codeTitle">Your private access code</h3>
                 <p data-i18n="compose.codeHelp">Save this code somewhere safe. It will only be shown once.</p>
                 <div class="code-row">
@@ -310,6 +324,7 @@
                 <input id="retrieve-code" name="accessCode" minlength="36" maxlength="36" pattern="[A-Fa-f0-9]{36}" autocomplete="off" spellcheck="false" required placeholder="Your private access code" data-i18n-placeholder="retrieve.placeholder" title="Enter the 36-character access code." data-i18n-title="retrieve.titleAttr">
                 <button class="button button-primary" type="submit"><span data-i18n="retrieve.submit">Open my echoes</span> <span aria-hidden="true">→</span></button>
               </form>
+              <p class="code-format-hint" data-i18n="retrieve.formatHint">Format: 36 characters (0–9, a–f) — e.g. a3f9c2e81b4d7096e5a12f8c3d7b9041e6f2</p>
               <p id="retrieve-status" class="form-status" role="status" aria-live="polite"></p>
               <section id="retrieved-result" class="retrieved-result" aria-live="polite" hidden>
                 <h3 data-i18n="retrieve.postTitle">Your thought</h3>

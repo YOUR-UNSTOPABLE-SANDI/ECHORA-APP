@@ -10,10 +10,10 @@
   --mist: #F7E4E9;
   --ink: var(--plum);
   --muted: var(--wine);
-  --paper: #FFFAFB;
-  --surface: #FFFEFE;
-  --surface-soft: var(--mist);
-  --line: rgba(110, 45, 64, 0.18);
+  --paper: var(--mist);
+  --surface: var(--mist);
+  --surface-soft: var(--blush);
+  --line: rgba(110, 45, 64, 0.2);
   --accent: var(--wine);
   --accent-hover: var(--plum);
   --error: #8A2633;
@@ -1788,8 +1788,139 @@ input::placeholder {
   min-height: 7rem;
 }
 
+.code-mock-card {
+  margin-top: 1.05rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed rgba(110, 45, 64, 0.32);
+  border-radius: 0.9rem;
+  background: rgba(231, 169, 186, 0.24);
+}
+
+.code-mock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.code-mock-badge {
+  color: var(--wine);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.code-mock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(110, 45, 64, 0.2);
+  border-radius: 0.65rem;
+  background: rgba(247, 228, 233, 0.85);
+}
+
+.code-mock-sample {
+  min-width: 0;
+  color: var(--plum);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  user-select: none;
+}
+
+.code-mock-tag {
+  flex: 0 0 auto;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(152, 84, 109, 0.16);
+  color: var(--wine);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.code-mock-warning {
+  margin: 0.55rem 0 0;
+  color: var(--wine);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.save-warning-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin-bottom: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(110, 45, 64, 0.28);
+  border-radius: 0.7rem;
+  background: rgba(152, 84, 109, 0.16);
+  color: var(--plum);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.save-warning-banner svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: 0 0 1.05rem;
+  margin-top: 0.12rem;
+  fill: none;
+  stroke: var(--wine);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.code-format-hint {
+  margin: 0.6rem 0 0;
+  color: var(--wine);
+  font-size: 0.76rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+html[data-theme="dark"] .code-mock-card {
+  border-color: rgba(231, 169, 186, 0.28);
+  background: rgba(56, 26, 39, 0.55);
+}
+
+html[data-theme="dark"] .code-mock-badge,
+html[data-theme="dark"] .code-mock-warning,
+html[data-theme="dark"] .code-format-hint {
+  color: #E7A9BA;
+}
+
+html[data-theme="dark"] .code-mock-row {
+  border-color: rgba(231, 169, 186, 0.22);
+  background: rgba(56, 26, 39, 0.9);
+}
+
+html[data-theme="dark"] .code-mock-sample {
+  color: #F7E4E9;
+}
+
+html[data-theme="dark"] .code-mock-tag {
+  background: rgba(194, 124, 146, 0.22);
+  color: #F7E4E9;
+}
+
+html[data-theme="dark"] .save-warning-banner {
+  border-color: rgba(231, 169, 186, 0.34);
+  background: rgba(110, 45, 64, 0.35);
+  color: #F7E4E9;
+}
+
+html[data-theme="dark"] .save-warning-banner svg {
+  stroke: #E7A9BA;
+}
+
 .result-card {
-  background: #fff8fa;
+  background: rgba(247, 228, 233, 0.9);
 }
 
 .result-card:not([hidden]),
