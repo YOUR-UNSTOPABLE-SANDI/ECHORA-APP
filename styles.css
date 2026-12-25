@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap");
 
 :root {
   color-scheme: light;
@@ -553,6 +553,45 @@ summary:focus-visible {
     linear-gradient(180deg, rgba(34, 13, 24, 0.48) 0%, transparent 34%, rgba(34, 13, 24, 0.58) 100%);
 }
 
+.hero-atmosphere {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-mote {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(247, 228, 233, 0.82);
+  box-shadow: 0 0 12px 3px rgba(231, 169, 186, 0.48);
+  animation: mote-float 11s ease-in-out infinite;
+}
+
+.hero-mote-1 { top: 22%; left: 18%; animation-duration: 13s; }
+.hero-mote-2 { top: 38%; left: 68%; width: 5px; height: 5px; animation-delay: -3s; animation-duration: 15s; }
+.hero-mote-3 { top: 64%; left: 28%; animation-delay: -6s; animation-duration: 12s; }
+.hero-mote-4 { top: 28%; left: 82%; width: 3px; height: 3px; animation-delay: -4s; animation-duration: 10s; }
+.hero-mote-5 { top: 72%; left: 62%; animation-delay: -8s; animation-duration: 14s; }
+.hero-mote-6 { top: 48%; left: 44%; width: 3px; height: 3px; animation-delay: -2s; animation-duration: 16s; }
+
+.hero-streak {
+  position: absolute;
+  width: 7rem;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255, 250, 252, 0.88), transparent);
+  opacity: 0;
+  transform: rotate(-28deg);
+  animation: streak-glide 9s ease-in-out infinite;
+}
+
+.hero-streak-1 { top: 18%; left: 52%; animation-delay: 1.5s; }
+.hero-streak-2 { top: 32%; left: 72%; animation-delay: 5.8s; }
+
 .hero-content {
   width: min(calc(100% - var(--page-gutter) * 2), var(--content-width));
   margin-inline: auto;
@@ -612,13 +651,13 @@ h1 {
   max-width: 17ch;
   margin-bottom: 1rem;
   color: #FFFAFC;
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: clamp(2.9rem, 5.6vw, 5rem);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 1.03;
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: clamp(3.15rem, 6vw, 5.45rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.01;
   text-wrap: balance;
-  text-shadow: 0 0.2rem 1.8rem rgba(20, 8, 15, 0.45);
+  text-shadow: 0 0.25rem 2.2rem rgba(20, 8, 15, 0.52);
 }
 
 .intro-copy {
@@ -628,6 +667,45 @@ h1 {
   font-size: clamp(1rem, 1.45vw, 1.18rem);
   line-height: 1.7;
   text-shadow: 0 0.1rem 0.9rem rgba(20, 8, 15, 0.55);
+}
+
+.hero-motto {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 1.25rem 0 0;
+  padding: 0.48rem 1.05rem;
+  border: 1px solid rgba(231, 169, 186, 0.38);
+  border-radius: 999px;
+  background: linear-gradient(120deg, rgba(110, 45, 64, 0.52), rgba(56, 26, 39, 0.68));
+  box-shadow: 0 0.45rem 1.4rem rgba(20, 8, 15, 0.28), inset 0 1px rgba(255, 250, 252, 0.18);
+  backdrop-filter: blur(10px);
+  color: #F7E4E9;
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: clamp(1.02rem, 1.35vw, 1.18rem);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  animation: rise-arrive 620ms 410ms both;
+}
+
+.hero-motto::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 250, 252, 0.16) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: motto-shimmer 6.5s 1.5s ease-in-out infinite;
+  pointer-events: none;
+  content: "";
+}
+
+.hero-motto-spark {
+  color: #E7A9BA;
+  font-style: normal;
+  font-size: 0.85rem;
+  animation: sparkle-twinkle 3.2s ease-in-out infinite;
 }
 
 .hero-actions {
@@ -1241,13 +1319,30 @@ h1 {
 }
 
 .panel {
+  position: relative;
+  overflow: hidden;
   min-width: 0;
-  padding: clamp(1.3rem, 2.2vw, 2rem);
-  border: 1px solid rgba(255, 255, 255, 0.46);
-  border-radius: 1.15rem;
-  background: rgba(255, 243, 247, 0.9);
-  box-shadow: 0 1.2rem 3rem rgba(47, 16, 34, 0.2);
+  padding: clamp(1.5rem, 2.8vw, 2.35rem);
+  border: 1px solid rgba(231, 169, 186, 0.55);
+  border-radius: 1.25rem;
+  background:
+    radial-gradient(circle at 92% 8%, rgba(194, 124, 146, 0.2), transparent 46%),
+    linear-gradient(155deg, rgba(249, 226, 234, 0.94), rgba(238, 204, 217, 0.92));
+  box-shadow:
+    0 1.4rem 3.4rem rgba(34, 13, 24, 0.34),
+    inset 0 0 0 1px rgba(110, 45, 64, 0.12),
+    inset 0 1px 0 rgba(255, 250, 252, 0.65);
   backdrop-filter: blur(18px);
+}
+
+.panel::after {
+  position: absolute;
+  top: 0.9rem;
+  right: 1rem;
+  color: rgba(152, 84, 109, 0.35);
+  font-size: 0.95rem;
+  pointer-events: none;
+  content: "✦";
 }
 
 .panel:not([hidden]) {
@@ -1255,8 +1350,10 @@ h1 {
 }
 
 .respond-panel {
-  border-color: rgba(255, 255, 255, 0.72);
-  background: linear-gradient(145deg, rgba(255, 249, 251, 0.95), rgba(250, 229, 236, 0.9));
+  border-color: rgba(231, 169, 186, 0.62);
+  background:
+    radial-gradient(circle at 92% 8%, rgba(194, 124, 146, 0.22), transparent 46%),
+    linear-gradient(150deg, rgba(250, 230, 237, 0.95), rgba(240, 208, 220, 0.92));
 }
 
 .card-icon {
@@ -1312,31 +1409,45 @@ input {
   display: block;
   width: 100%;
   min-width: 0;
-  border: 1px solid rgba(110, 45, 64, 0.25);
-  border-radius: 0.72rem;
+  border: 1px solid rgba(110, 45, 64, 0.26);
+  border-radius: 0.85rem;
   outline: none;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 244, 247, 0.78);
   color: var(--plum);
-  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  transition: border-color 180ms ease, box-shadow 220ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
 textarea {
-  min-height: 8.5rem;
-  padding: 0.82rem 0.9rem;
+  min-height: 10.5rem;
+  padding: 0.95rem 1.1rem;
   resize: vertical;
-  line-height: 1.55;
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 500;
+  line-height: 2.05rem;
+  letter-spacing: 0.01em;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(2.05rem - 1px),
+    rgba(110, 45, 64, 0.11) calc(2.05rem - 1px),
+    rgba(110, 45, 64, 0.11) 2.05rem
+  );
+  background-attachment: local;
+  background-position: 0 0.95rem;
+  box-shadow: inset 0 1px 4px rgba(56, 26, 39, 0.06);
 }
 
 input {
-  min-height: 3rem;
-  padding: 0.72rem 0.85rem;
+  min-height: 3.1rem;
+  padding: 0.72rem 0.95rem;
 }
 
 textarea:focus,
 input:focus {
   border-color: var(--rose);
-  background: white;
-  box-shadow: 0 0 0 3px rgba(194, 124, 146, 0.24);
+  background-color: rgba(255, 249, 251, 0.94);
+  box-shadow: 0 0 0 3px rgba(194, 124, 146, 0.26), inset 0 1px 4px rgba(56, 26, 39, 0.05);
 }
 
 textarea,
@@ -1545,9 +1656,10 @@ input::placeholder {
 .thought-card blockquote {
   margin: 0;
   color: var(--plum);
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 1.05rem;
-  line-height: 1.55;
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 500;
+  line-height: 1.62;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -1657,9 +1769,10 @@ input::placeholder {
 .retrieved-result blockquote {
   margin: 0 0 0.9rem;
   color: var(--plum);
-  font-family: "Playfair Display", Georgia, serif;
-  font-size: 1.05rem;
-  line-height: 1.55;
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  font-size: 1.24rem;
+  font-weight: 500;
+  line-height: 1.62;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   animation: text-arrive 320ms ease-out both;
@@ -2472,12 +2585,23 @@ html[data-theme="dark"] .hero-shade {
 }
 
 html[data-theme="dark"] .panel {
-  border-color: rgba(231, 169, 186, 0.22);
-  background: rgba(50, 28, 39, 0.95);
+  border-color: rgba(231, 169, 186, 0.24);
+  background:
+    radial-gradient(circle at 92% 8%, rgba(152, 84, 109, 0.16), transparent 46%),
+    linear-gradient(155deg, rgba(48, 22, 36, 0.95), rgba(32, 13, 24, 0.97));
+  box-shadow:
+    0 1.4rem 3.4rem rgba(10, 3, 7, 0.52),
+    inset 0 0 0 1px rgba(231, 169, 186, 0.12);
+}
+
+html[data-theme="dark"] .panel::after {
+  color: rgba(231, 169, 186, 0.35);
 }
 
 html[data-theme="dark"] .respond-panel {
-  background: linear-gradient(145deg, rgba(50, 28, 39, 0.97), rgba(43, 23, 33, 0.95));
+  background:
+    radial-gradient(circle at 92% 8%, rgba(152, 84, 109, 0.18), transparent 46%),
+    linear-gradient(150deg, rgba(50, 24, 38, 0.96), rgba(34, 15, 26, 0.97));
 }
 
 html[data-theme="dark"] .thought-card-label,
@@ -2530,8 +2654,23 @@ html[data-theme="dark"] .result-card p {
 html[data-theme="dark"] textarea,
 html[data-theme="dark"] input {
   border-color: rgba(231, 169, 186, 0.3);
-  background: #24131C;
+  background-color: rgba(27, 11, 20, 0.86);
   color: #F7E4E9;
+}
+
+html[data-theme="dark"] textarea {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(2.05rem - 1px),
+    rgba(231, 169, 186, 0.1) calc(2.05rem - 1px),
+    rgba(231, 169, 186, 0.1) 2.05rem
+  );
+}
+
+html[data-theme="dark"] textarea:focus,
+html[data-theme="dark"] input:focus {
+  background-color: rgba(34, 14, 25, 0.95);
 }
 
 html[data-theme="dark"] textarea::placeholder,
@@ -3219,6 +3358,49 @@ html[data-theme="dark"] .menu-footer {
 
   50% {
     transform: translateY(-5px);
+  }
+}
+
+@keyframes mote-float {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translate(0, 0) scale(0.9);
+  }
+
+  50% {
+    opacity: 0.9;
+    transform: translate(12px, -18px) scale(1.15);
+  }
+}
+
+@keyframes streak-glide {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+    transform: rotate(-28deg) translateX(0);
+  }
+
+  76% {
+    opacity: 0.85;
+  }
+
+  88% {
+    opacity: 0;
+    transform: rotate(-28deg) translateX(-11rem);
+  }
+}
+
+@keyframes motto-shimmer {
+  0%,
+  60%,
+  100% {
+    transform: translateX(-120%);
+  }
+
+  85% {
+    transform: translateX(120%);
   }
 }
 
