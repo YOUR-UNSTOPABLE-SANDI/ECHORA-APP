@@ -2,12 +2,23 @@
   "use strict";
 
   const stage = document.querySelector("#home");
+  const scrollCue = document.querySelector(".scroll-cue");
   if (!stage) {
     return;
   }
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function updateScrollCue() {
+    if (!scrollCue) {
+      return;
+    }
+    scrollCue.classList.toggle("is-scrolled", (window.scrollY || 0) > 40);
+  }
+
   if (reducedMotion.matches) {
+    updateScrollCue();
+    window.addEventListener("scroll", updateScrollCue, { passive: true });
     return;
   }
 
@@ -21,13 +32,14 @@
   function applyTransforms() {
     frameId = null;
 
-    pointerX += (targetX - pointerX) * 0.08;
-    pointerY += (targetY - pointerY) * 0.08;
+    pointerX += (targetX - pointerX) * 0.1;
+    pointerY += (targetY - pointerY) * 0.1;
 
     const clampedScroll = Math.min(scrollY, 1200);
     stage.style.setProperty("--px", pointerX.toFixed(3));
     stage.style.setProperty("--py", pointerY.toFixed(3));
     stage.style.setProperty("--scroll-y", clampedScroll.toFixed(1) + "px");
+    updateScrollCue();
 
     if (Math.abs(targetX - pointerX) > 0.002 || Math.abs(targetY - pointerY) > 0.002) {
       frameId = window.requestAnimationFrame(applyTransforms);

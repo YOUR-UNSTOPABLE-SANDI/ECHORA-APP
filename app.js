@@ -249,8 +249,15 @@
   function bindCharacterCount(textarea, output, maximum) {
     const update = () => {
       const count = Array.from(textarea.value.normalize("NFC")).length;
+      const ratio = maximum > 0 ? count / maximum : 0;
       output.textContent = `${count} / ${maximum}`;
-      output.dataset.state = count > maximum ? "error" : "";
+      output.dataset.state = count > maximum
+        ? "error"
+        : ratio >= 0.95
+          ? "critical"
+          : ratio >= 0.8
+            ? "warn"
+            : "";
     };
     textarea.addEventListener("input", update);
     update();
@@ -419,10 +426,14 @@
       requestSubmitted = true;
       const result = await callApi("create-post", requestData);
       accessCode.textContent = result.accessCode;
+      copyCode.classList.remove("is-copied");
+      copyCode.dataset.i18n = "compose.copyButton";
+      copyCode.textContent = translate("compose.copyButton");
       postResult.hidden = false;
       postForm.reset();
       updateWritingHint(postContent, postWritingHint);
       postCount.textContent = "0 / 2000";
+      postCount.dataset.state = "";
       setStatus(postStatus, "status.postSuccess");
     } catch (error) {
       if (error.captchaRequired) {
@@ -442,6 +453,9 @@
   copyCode.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(accessCode.textContent);
+      copyCode.classList.remove("is-copied");
+      void copyCode.offsetWidth;
+      copyCode.classList.add("is-copied");
       copyCode.dataset.i18n = "compose.copyDone";
       copyCode.textContent = translate("compose.copyDone");
     } catch {
