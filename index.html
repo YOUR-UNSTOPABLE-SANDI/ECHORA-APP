@@ -21,6 +21,7 @@
     <script src="navigation.js" defer></script>
     <script src="app.js" defer></script>
     <script src="legal.js" defer></script>
+    <script src="parallax.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="skip">Skip to content</a>
@@ -140,9 +141,12 @@
 
     <main id="main-content">
       <section id="home" class="hero-stage" aria-labelledby="intro-title">
-        <img class="hero-art" src="assets/echora-moonlit-cityscape.png" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+        <div class="hero-parallax-layer hero-layer-art" data-parallax-depth="art" aria-hidden="true">
+          <img class="hero-art" src="assets/echora-moonlit-cityscape.png" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+        </div>
+        <div class="hero-parallax-layer hero-layer-clouds" data-parallax-depth="clouds" aria-hidden="true"></div>
         <div class="hero-shade" aria-hidden="true"></div>
-        <div class="hero-atmosphere" aria-hidden="true">
+        <div class="hero-atmosphere hero-parallax-layer" data-parallax-depth="stars" aria-hidden="true">
           <span class="hero-mote hero-mote-1"></span>
           <span class="hero-mote hero-mote-2"></span>
           <span class="hero-mote hero-mote-3"></span>
@@ -152,6 +156,7 @@
           <span class="hero-streak hero-streak-1"></span>
           <span class="hero-streak hero-streak-2"></span>
         </div>
+        <div class="hero-parallax-layer hero-layer-roof" data-parallax-depth="roof" aria-hidden="true"></div>
         <div class="hero-content">
           <div class="intro">
             <p class="eyebrow" data-i18n="hero.eyebrow">A quiet place to be heard</p>
@@ -690,6 +695,14 @@
         <div id="policy-body" class="policy-body" tabindex="0"></div>
       </div>
     </dialog>
+
+    <svg class="film-grain" aria-hidden="true" focusable="false">
+      <filter id="echora-film-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.78" numOctaves="3" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#echora-film-grain)" />
+    </svg>
 
     <script src="analytics.js" defer></script>
     <script defer src="/_vercel/insights/script.js"></script>

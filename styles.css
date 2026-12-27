@@ -37,10 +37,22 @@ html {
 body {
   min-width: 320px;
   margin: 0;
+  overflow-x: clip;
   color: var(--ink);
   background: var(--plum);
   font-size: 1rem;
   line-height: 1.55;
+}
+
+.film-grain {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  opacity: 0.038;
+  pointer-events: none;
+  mix-blend-mode: overlay;
 }
 
 button,
@@ -529,21 +541,57 @@ summary:focus-visible {
   isolation: isolate;
   min-height: 100svh;
   background: #381A27;
+  --px: 0;
+  --py: 0;
+  --scroll-y: 0px;
 }
 
-.hero-art,
+.hero-parallax-layer,
 .hero-shade {
   position: fixed;
-  z-index: -2;
   inset: 0;
   width: 100vw;
   height: 100svh;
+  pointer-events: none;
+}
+
+.hero-layer-art {
+  z-index: -3;
+  inset: -2.5%;
+  width: 105vw;
+  height: 105svh;
+  transform: translate3d(
+    calc(var(--px) * -7px),
+    calc(var(--py) * -5px + var(--scroll-y) * -0.07),
+    0
+  );
+  will-change: transform;
 }
 
 .hero-art {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: 58% center;
   animation: art-arrive 1250ms cubic-bezier(0.18, 0.65, 0.25, 1) both, hero-breathe 26s 1.3s ease-in-out infinite alternate;
+}
+
+.hero-layer-clouds {
+  z-index: -2;
+  inset: -4%;
+  width: 108vw;
+  height: 108svh;
+  background:
+    radial-gradient(ellipse 58% 36% at 64% 24%, rgba(231, 169, 186, 0.14), transparent 68%),
+    radial-gradient(ellipse 46% 28% at 24% 66%, rgba(152, 84, 109, 0.16), transparent 66%),
+    radial-gradient(ellipse 70% 24% at 50% 82%, rgba(56, 26, 39, 0.28), transparent 72%);
+  transform: translate3d(
+    calc(var(--px) * -14px),
+    calc(var(--py) * -10px + var(--scroll-y) * -0.14),
+    0
+  );
+  will-change: transform;
 }
 
 .hero-shade {
@@ -554,11 +602,29 @@ summary:focus-visible {
 }
 
 .hero-atmosphere {
-  position: fixed;
   z-index: -1;
-  inset: 0;
   overflow: hidden;
-  pointer-events: none;
+  transform: translate3d(
+    calc(var(--px) * -20px),
+    calc(var(--py) * -14px + var(--scroll-y) * -0.2),
+    0
+  );
+  will-change: transform;
+}
+
+.hero-layer-roof {
+  z-index: -1;
+  inset: auto -3% -3% -3%;
+  width: 106vw;
+  height: 26svh;
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(27, 11, 20, 0.36) 55%, rgba(27, 11, 20, 0.62) 100%);
+  transform: translate3d(
+    calc(var(--px) * 6px),
+    calc(var(--py) * 3px + var(--scroll-y) * -0.04),
+    0
+  );
+  will-change: transform;
 }
 
 .hero-mote {
@@ -628,7 +694,7 @@ h1 {
   color: #E7A9BA;
   font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
 }
 
@@ -654,8 +720,8 @@ h1 {
   font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
   font-size: clamp(3.15rem, 6vw, 5.45rem);
   font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.01;
+  letter-spacing: -0.028em;
+  line-height: 1.06;
   text-wrap: balance;
   text-shadow: 0 0.25rem 2.2rem rgba(20, 8, 15, 0.52);
 }
@@ -663,10 +729,10 @@ h1 {
 .intro-copy {
   max-width: 42ch;
   margin-bottom: 0;
-  color: rgba(255, 250, 252, 0.9);
+  color: rgba(255, 255, 255, 0.72);
   font-size: clamp(1rem, 1.45vw, 1.18rem);
-  line-height: 1.7;
-  text-shadow: 0 0.1rem 0.9rem rgba(20, 8, 15, 0.55);
+  line-height: 1.68;
+  text-shadow: 0 0.1rem 0.9rem rgba(20, 8, 15, 0.45);
 }
 
 .hero-motto {
@@ -726,24 +792,58 @@ h1 {
 }
 
 .hero-cta-split {
+  position: relative;
   display: inline-flex;
   height: 3.5rem;
   align-items: stretch;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid transparent;
   border-radius: 9999px;
-  background: linear-gradient(115deg, rgba(194, 124, 146, 0.82), rgba(152, 84, 109, 0.8) 68%, rgba(110, 45, 64, 0.84));
-  box-shadow: 0 0.5rem 1.7rem rgba(110, 45, 64, 0.44), inset 0 1px rgba(255, 255, 255, 0.24);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: linear-gradient(115deg, rgba(194, 124, 146, 0.84), rgba(152, 84, 109, 0.82) 68%, rgba(110, 45, 64, 0.86));
+  box-shadow:
+    0 0.55rem 1.85rem rgba(110, 45, 64, 0.46),
+    inset 0 1px 0 rgba(255, 250, 252, 0.45),
+    inset 0 0 22px rgba(247, 228, 233, 0.16),
+    inset 0 -8px 18px rgba(56, 26, 39, 0.26);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   color: #FFFAFC;
   animation: cta-glow 4.5s ease-in-out infinite;
-  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease, filter 200ms ease;
+}
+
+.hero-cta-split::before,
+.hero-demo-button::before,
+.hero-trust::before {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 250, 252, 0.56) 0%,
+    rgba(231, 169, 186, 0.28) 42%,
+    rgba(231, 169, 186, 0.04) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  content: "";
 }
 
 .hero-cta-split:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0.7rem 2rem rgba(110, 45, 64, 0.56), inset 0 1px rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 0.85rem 2.3rem rgba(110, 45, 64, 0.58),
+    inset 0 1px 0 rgba(255, 250, 252, 0.62),
+    inset 0 0 28px rgba(247, 228, 233, 0.28),
+    inset 0 -8px 18px rgba(56, 26, 39, 0.22);
   filter: saturate(1.08);
+}
+
+.hero-cta-split:hover .hero-cta-arrow {
+  transform: translateX(4px);
 }
 
 .hero-cta-split:active {
@@ -827,7 +927,7 @@ h1 {
 .hero-cta-arrow {
   font-size: 1.2rem;
   line-height: 1;
-  transition: transform 180ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-action-menu {
@@ -902,7 +1002,7 @@ h1 {
 }
 
 .hero-cta:hover .hero-cta-arrow {
-  transform: translateX(3px);
+  transform: translateX(4px);
 }
 
 .hero-demo-button:active {
@@ -910,36 +1010,43 @@ h1 {
 }
 
 .hero-demo-button {
+  position: relative;
   display: inline-flex;
   min-height: 3.5rem;
   align-items: center;
   gap: 0.7rem;
-  padding: 0.45rem 0.7rem;
-  border: 0;
+  padding: 0.45rem 1.15rem 0.45rem 0.52rem;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: transparent;
+  background: rgba(56, 26, 39, 0.34);
+  box-shadow: 0 0.45rem 1.4rem rgba(20, 8, 15, 0.2), inset 0 1px 0 rgba(255, 250, 252, 0.14);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: #F7E4E9;
   cursor: pointer;
   font: inherit;
   font-size: 0.95rem;
   font-weight: 600;
-  transition: color 180ms ease, transform 180ms ease;
+  transition: color 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, box-shadow 200ms ease;
 }
 
 .hero-demo-button:hover {
-  transform: translateY(-1px);
-  color: #E7A9BA;
+  transform: translateY(-2px);
+  background: rgba(110, 45, 64, 0.44);
+  box-shadow: 0 0.65rem 1.8rem rgba(20, 8, 15, 0.3), inset 0 1px 0 rgba(255, 250, 252, 0.26);
+  color: #FFFAFC;
 }
 
 .hero-demo-play {
   display: grid;
-  width: 2.55rem;
-  height: 2.55rem;
+  width: 2.5rem;
+  height: 2.5rem;
   place-items: center;
-  border: 1px solid rgba(231, 169, 186, 0.72);
+  border: 1px solid rgba(231, 169, 186, 0.5);
   border-radius: 50%;
-  background: rgba(56, 26, 39, 0.34);
-  transition: background-color 180ms ease, border-color 180ms ease, transform 180ms ease;
+  background: rgba(56, 26, 39, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 250, 252, 0.28);
+  transition: background-color 180ms ease, border-color 180ms ease, transform 200ms ease;
 }
 
 .hero-demo-button:hover .hero-demo-play {
@@ -963,13 +1070,14 @@ h1 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 0 auto;
   padding: 0.85rem 0.35rem;
-  border: 1px solid rgba(231, 169, 186, 0.2);
+  border: 1px solid transparent;
   border-radius: 999px;
   background: rgba(38, 15, 28, 0.48);
-  box-shadow: 0 0.7rem 2.2rem rgba(20, 8, 15, 0.2);
+  box-shadow: 0 0.85rem 2.4rem rgba(20, 8, 15, 0.26), inset 0 1px 0 rgba(255, 250, 252, 0.16);
   color: #F7E4E9;
   list-style: none;
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   animation: rise-arrive 620ms 540ms both;
 }
 
@@ -2393,7 +2501,7 @@ html[data-theme="dark"] .save-warning-banner svg {
   }
 
   .intro-copy {
-    color: rgba(255, 249, 251, 0.92);
+    color: rgba(255, 255, 255, 0.72);
     text-shadow: 0 1px 10px rgba(34, 12, 26, 0.4);
   }
 
@@ -2439,9 +2547,9 @@ html[data-theme="dark"] .save-warning-banner svg {
 
   .hero-demo-button {
     min-height: 3.25rem;
-    gap: 0.38rem;
-    padding-inline: 0.2rem;
-    font-size: 0.8rem;
+    gap: 0.48rem;
+    padding: 0.32rem 0.9rem 0.32rem 0.38rem;
+    font-size: 0.82rem;
   }
 
   .hero-demo-play {
@@ -2675,7 +2783,7 @@ html[data-theme="dark"] .hero-stage {
 }
 
 html[data-theme="dark"] .intro-copy {
-  color: #F7E4E9;
+  color: rgba(247, 228, 233, 0.72);
 }
 
 html[data-theme="dark"] .eyebrow {
@@ -4014,6 +4122,12 @@ html[data-theme="dark"] .menu-footer {
 @media (prefers-reduced-motion: reduce) {
   .reveal-on-scroll {
     opacity: 1;
+    filter: none;
     transform: none;
+  }
+
+  .hero-parallax-layer {
+    transform: none !important;
+    will-change: auto;
   }
 }
