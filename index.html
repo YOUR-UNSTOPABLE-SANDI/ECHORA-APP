@@ -302,7 +302,10 @@
                 <span data-i18n="discover.drawMore">Draw a random scroll</span>
               </button>
               <article id="stranger-post" class="stranger-post" aria-labelledby="selected-thought-title" hidden>
-                <p id="selected-thought-title" class="eyebrow" data-i18n="discover.selectedThought">Your response to this thought</p>
+                <div class="stranger-post-meta">
+                  <p id="selected-thought-title" class="eyebrow" data-i18n="discover.selectedThought">Your response to this thought</p>
+                  <time id="stranger-post-time" class="item-timestamp"></time>
+                </div>
                 <blockquote id="stranger-content"></blockquote>
                 <form id="response-form">
                   <label class="sr-only" for="response-content" data-i18n="discover.responseLabel">Your response</label>
@@ -332,7 +335,10 @@
               <p class="code-format-hint" data-i18n="retrieve.formatHint">Format: 36 characters (0–9, a–f) — e.g. a3f9c2e81b4d7096e5a12f8c3d7b9041e6f2</p>
               <p id="retrieve-status" class="form-status" role="status" aria-live="polite"></p>
               <section id="retrieved-result" class="retrieved-result" aria-live="polite" hidden>
-                <h3 data-i18n="retrieve.postTitle">Your thought</h3>
+                <div class="retrieved-post-meta">
+                  <h3 data-i18n="retrieve.postTitle">Your thought</h3>
+                  <time id="retrieved-post-time" class="item-timestamp"></time>
+                </div>
                 <blockquote id="retrieved-post"></blockquote>
                 <h3 data-i18n="retrieve.responsesTitle">Responses</h3>
                 <p id="empty-responses" class="empty-responses" hidden data-i18n="retrieve.empty">No echoes yet. Check back later.</p>

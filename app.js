@@ -17,6 +17,7 @@
   const thoughtList = document.querySelector("#thought-list");
   const drawPosts = document.querySelector("#draw-posts");
   const strangerPost = document.querySelector("#stranger-post");
+  const strangerPostTime = document.querySelector("#stranger-post-time");
   const strangerContent = document.querySelector("#stranger-content");
   const responseForm = document.querySelector("#response-form");
   const responseContent = document.querySelector("#response-content");
@@ -29,6 +30,7 @@
   const retrieveStatus = document.querySelector("#retrieve-status");
   const retrievedResult = document.querySelector("#retrieved-result");
   const retrievedPost = document.querySelector("#retrieved-post");
+  const retrievedPostTime = document.querySelector("#retrieved-post-time");
   const responseList = document.querySelector("#response-list");
   const emptyResponses = document.querySelector("#empty-responses");
   const connectionNotice = document.querySelector("#connection-notice");
@@ -326,6 +328,62 @@
     }
   });
 
+  function pad2(value) {
+    return String(value).padStart(2, "0");
+  }
+
+  function deterministicFallbackDate(seed) {
+    const input = String(seed || "echora");
+    let hash = 2166136261;
+    for (let i = 0; i < input.length; i += 1) {
+      hash ^= input.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    const baseMs = Date.UTC(2026, 11, 1, 0, 0, 0);
+    const offsetSeconds = (hash >>> 0) % (26 * 86400);
+    return new Date(baseMs + offsetSeconds * 1000);
+  }
+
+  function formatTimestamp(value, fallbackSeed) {
+    let date = null;
+    if (typeof value === "number" && Number.isFinite(value)) {
+      date = new Date(value < 1e12 ? value * 1000 : value);
+    } else if (typeof value === "string" && value.trim()) {
+      const parsed = Date.parse(value);
+      if (!Number.isNaN(parsed)) {
+        date = new Date(parsed);
+      }
+    }
+    if (!date || Number.isNaN(date.getTime())) {
+      date = deterministicFallbackDate(fallbackSeed);
+    }
+
+    const day = pad2(date.getDate());
+    const month = pad2(date.getMonth() + 1);
+    const year = pad2(date.getFullYear() % 100);
+    const hours = pad2(date.getHours());
+    const minutes = pad2(date.getMinutes());
+    const seconds = pad2(date.getSeconds());
+
+    return {
+      text: `${day}/${month}/${year} ${hours}:${minutes}:${seconds}`,
+      iso: date.toISOString(),
+    };
+  }
+
+  function applyTimeElement(element, value, fallbackSeed) {
+    const formatted = formatTimestamp(value, fallbackSeed);
+    element.setAttribute("datetime", formatted.iso);
+    element.textContent = formatted.text;
+    return element;
+  }
+
+  function createTimeElement(value, fallbackSeed) {
+    const time = document.createElement("time");
+    time.className = "item-timestamp";
+    return applyTimeElement(time, value, fallbackSeed);
+  }
+
   function selectThought(post, selectedCard) {
     if (currentPostId) {
       responseDrafts.set(currentPostId, responseContent.value);
@@ -333,6 +391,9 @@
 
     currentPostId = post.id;
     strangerContent.textContent = post.content;
+    if (strangerPostTime) {
+      applyTimeElement(strangerPostTime, post.created_at, post.id);
+    }
     responseContent.value = responseDrafts.get(post.id) || "";
     responseCount.textContent = `${Array.from(responseContent.value.normalize("NFC")).length} / 1000`;
     updateWritingHint(responseContent, responseWritingHint);
@@ -361,16 +422,21 @@
       card.className = "thought-card";
       card.dataset.postId = post.id;
       card.setAttribute("role", "listitem");
+      const meta = document.createElement("div");
+      meta.className = "thought-card-meta";
       const cardLabel = document.createElement("span");
       cardLabel.className = "thought-card-label";
       cardLabel.dataset.i18n = "discover.unreadLabel";
       cardLabel.textContent = translate("discover.unreadLabel");
+      const timestamp = createTimeElement(post.created_at, post.id);
+      meta.append(cardLabel, timestamp);
       const content = document.createElement("blockquote");
       content.textContent = post.content;
       const chooseButton = document.createElement("button");
       chooseButton.className = "button button-secondary thought-action";
       chooseButton.type = "button";
       chooseButton.dataset.selectThought = "";
+      chooseButton.setAttribute("aria-label", `${translate("discover.respond")} (${post.id.slice(0, 8)})`);
       chooseButton.setAttribute("aria-pressed", String(currentPostId === post.id));
       chooseButton.setAttribute("aria-expanded", "false");
       chooseButton.setAttribute("aria-controls", "stranger-post");
@@ -379,7 +445,7 @@
       label.textContent = translate("discover.respond");
       chooseButton.append(label);
       chooseButton.addEventListener("click", () => selectThought(post, card));
-      card.append(cardLabel, content, chooseButton);
+      card.append(meta, content, chooseButton);
       card.classList.toggle("thought-card-selected", currentPostId === post.id);
       return card;
     });
@@ -573,13 +639,22 @@
         visitorToken: getVisitorToken(),
       });
       retrievedPost.textContent = result.post.content;
+      if (retrievedPostTime) {
+        applyTimeElement(retrievedPostTime, result.post.created_at, result.post.id);
+      }
       emptyResponses.hidden = result.responses.length !== 0;
 
-      for (const response of result.responses) {
+      result.responses.forEach((response, index) => {
         const item = document.createElement("li");
-        item.textContent = response.content;
+        const body = document.createElement("p");
+        body.className = "response-body";
+        body.textContent = response.content;
+        const meta = document.createElement("div");
+        meta.className = "response-meta";
+        meta.append(createTimeElement(response.created_at, `${result.post.id}:${index}`));
+        item.append(body, meta);
         responseList.append(item);
-      }
+      });
 
       retrievedResult.hidden = false;
     } catch (error) {

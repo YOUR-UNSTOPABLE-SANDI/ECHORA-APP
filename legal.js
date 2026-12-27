@@ -17,6 +17,7 @@
 
   let hasAccepted = false;
   let reopenAgreementAfterPolicy = false;
+  let lastPolicyTrigger = null;
 
   const policyDocs = {
     privacy: {
@@ -215,6 +216,7 @@
 
   function openPolicy(key) {
     if (!policyDialog) return;
+    lastPolicyTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     if (agreementDialog && agreementDialog.open) {
       reopenAgreementAfterPolicy = true;
       agreementDialog.close();
@@ -231,6 +233,9 @@
     if (reopenAgreementAfterPolicy && !hasAccepted && agreementDialog) {
       reopenAgreementAfterPolicy = false;
       agreementDialog.showModal();
+    } else if (lastPolicyTrigger && typeof lastPolicyTrigger.focus === "function") {
+      lastPolicyTrigger.focus();
+      lastPolicyTrigger = null;
     }
   }
 
