@@ -1,4 +1,8 @@
-create or replace function public.next_available_posts(
+-- Drop any earlier version first because PostgreSQL cannot change the
+-- return-table columns of an existing function with CREATE OR REPLACE.
+drop function if exists public.next_available_posts(text, uuid[]);
+
+create function public.next_available_posts(
   p_visitor_hash text,
   p_excluded_post_ids uuid[] default '{}'::uuid[]
 )

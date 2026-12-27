@@ -418,7 +418,7 @@ Deno.serve(async (request) => {
 
       const { data: post, error: postError } = await supabase
         .from("posts")
-        .select("id, content")
+        .select("id, content, created_at")
         .eq("access_code_hash", await hash(accessCode))
         .maybeSingle();
 

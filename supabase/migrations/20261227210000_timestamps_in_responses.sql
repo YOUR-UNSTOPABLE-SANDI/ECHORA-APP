@@ -3,8 +3,8 @@ begin;
 drop function if exists public.next_available_posts(text, uuid[]);
 
 create function public.next_available_posts(
-  p_session_token text,
-  p_exclude_ids uuid[] default '{}'::uuid[]
+  p_visitor_hash text,
+  p_excluded_post_ids uuid[] default '{}'::uuid[]
 )
 returns table (
   id uuid,
@@ -12,20 +12,29 @@ returns table (
   created_at timestamptz
 )
 language sql
+volatile
 security definer
-set search_path = public
+set search_path = ''
 as $$
   select
     p.id,
     p.content,
     p.created_at
   from public.posts p
-  where p.id <> all(coalesce(p_exclude_ids, '{}'::uuid[]))
-  order by p.created_at desc
-  limit 10;
+  where p.author_token_hash <> p_visitor_hash
+    and not (p.id = any(coalesce(p_excluded_post_ids, '{}'::uuid[])))
+    and not exists (
+      select 1
+      from public.responses r
+      where r.post_id = p.id
+        and r.responder_token_hash = p_visitor_hash
+    )
+  order by random()
+  limit 5;
 $$;
 
-revoke all on function public.next_available_posts(text, uuid[]) from public;
-grant execute on function public.next_available_posts(text, uuid[]) to authenticated, service_role;
+revoke all on function public.next_available_posts(text, uuid[])
+  from public, anon, authenticated;
+grant execute on function public.next_available_posts(text, uuid[]) to service_role;
 
 commit;
