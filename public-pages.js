@@ -121,6 +121,7 @@
   let activeFilter = "all";
   let pageGroups = [];
   let pageIndex = 0;
+  let pageTransitioning = false;
 
   function syncAccordion(item) {
     const summary = item.querySelector("summary");
@@ -165,6 +166,9 @@
   }
 
   function transitionPage(nextGroup) {
+    if (!faqList) return;
+    pageTransitioning = true;
+    faqList.setAttribute("aria-busy", "true");
     faqList.classList.remove("faq-page-enter");
     faqList.classList.add("faq-page-exit");
     window.setTimeout(function () {
@@ -175,7 +179,11 @@
       });
       faqList.classList.remove("faq-page-exit");
       faqList.classList.add("faq-page-enter");
-      window.setTimeout(function () { faqList.classList.remove("faq-page-enter"); }, 260);
+      window.setTimeout(function () {
+        faqList.classList.remove("faq-page-enter");
+        faqList.removeAttribute("aria-busy");
+        pageTransitioning = false;
+      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 260);
     }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 150);
   }
 
@@ -199,7 +207,7 @@
   }
 
   function movePage(direction) {
-    if (pageGroups.length < 2) return;
+    if (pageGroups.length < 2 || pageTransitioning) return;
     const current = pageGroups[pageIndex];
     let nextIndex = pageIndex + direction;
     if (nextIndex >= 0 && nextIndex < pageGroups.length) {
@@ -220,6 +228,15 @@
         other.setAttribute("aria-selected", String(other === button));
       });
       resetPages();
+    });
+    button.addEventListener("keydown", function (event) {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const current = filterButtons.indexOf(button);
+      const destination = event.key === "Home" ? 0 : event.key === "End" ? filterButtons.length - 1
+        : (current + (event.key === "ArrowRight" ? 1 : -1) + filterButtons.length) % filterButtons.length;
+      filterButtons[destination].focus();
+      filterButtons[destination].click();
     });
   });
   if (previousButton) previousButton.addEventListener("click", function () { movePage(-1); });
