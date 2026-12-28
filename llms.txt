@@ -11,6 +11,10 @@ and retrieve replies to their own thought with a private access code.
 - Homepage: https://askaechora.vercel.app/
 - About: https://askaechora.vercel.app/about.html
 - Public FAQ: https://askaechora.vercel.app/faq.html
+- Privacy Policy: https://askaechora.vercel.app/privacy.html
+- Terms of Use: https://askaechora.vercel.app/terms.html
+- User Guidelines: https://askaechora.vercel.app/guidelines.html
+- Safety Protocol: https://askaechora.vercel.app/safety.html
 - Sitemap: https://askaechora.vercel.app/sitemap.xml
 - Security contact: https://askaechora.vercel.app/.well-known/security.txt
 
