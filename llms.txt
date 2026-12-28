@@ -9,6 +9,8 @@ and retrieve replies to their own thought with a private access code.
 ## Public site
 
 - Homepage: https://askaechora.vercel.app/
+- About: https://askaechora.vercel.app/about.html
+- Public FAQ: https://askaechora.vercel.app/faq.html
 - Sitemap: https://askaechora.vercel.app/sitemap.xml
 - Security contact: https://askaechora.vercel.app/.well-known/security.txt
 
