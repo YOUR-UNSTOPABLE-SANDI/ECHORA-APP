@@ -271,4 +271,23 @@
       if (event.target === demoDialog) closeDemo();
     });
   }
+
+  const publicRevealTargets = Array.from(document.querySelectorAll(".public-section > .public-shell, .public-footer .footer-inner"));
+  const publicReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (publicReducedMotion.matches || typeof IntersectionObserver !== "function") {
+    publicRevealTargets.forEach(function (target) { target.classList.add("public-reveal", "is-visible"); });
+  } else {
+    const publicRevealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          publicRevealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+    publicRevealTargets.forEach(function (target) {
+      target.classList.add("public-reveal");
+      publicRevealObserver.observe(target);
+    });
+  }
 })();
