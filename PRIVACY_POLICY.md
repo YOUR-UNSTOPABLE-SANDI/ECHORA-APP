@@ -46,4 +46,4 @@ The website has no age-verification feature. It is not designed for children bel
 
 ## Changes and contact
 
-The operator may update this policy. The publication location for the current version is **[LINK TO PUBLISHED POLICY]**. For privacy questions or requests, contact **[PRIVACY CONTACT EMAIL OR POSTAL ADDRESS]**.
+The operator may update this policy. The publication location for the current version is **https://askaechora.vercel.app/privacy.html**. For privacy questions or requests, contact **[PRIVACY CONTACT EMAIL OR POSTAL ADDRESS]**.

@@ -50,4 +50,4 @@ Any limitations of liability must be reviewed and completed for the applicable j
 
 ## Changes and contact
 
-The operator may update these terms. Material changes should be reflected at **[LINK TO PUBLISHED TERMS]**. Questions can be sent to **[CONTACT EMAIL OR POSTAL ADDRESS]**.
+The operator may update these terms. Material changes should be reflected at **https://askaechora.vercel.app/terms.html**. Questions can be sent to **[CONTACT EMAIL OR POSTAL ADDRESS]**.

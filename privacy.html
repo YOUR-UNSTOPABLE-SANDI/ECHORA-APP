@@ -1,2 +1,88 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Echora Privacy Policy"><title>Echora Privacy Policy</title><style> :root{color-scheme:dark;background:#1b0b14;color:#f7e4e9;font-family:Arial,sans-serif}*{box-sizing:border-box}body{min-width:320px;margin:0;background:radial-gradient(circle at 80% 0%,#98546d 0,transparent 35rem),linear-gradient(145deg,#381a27,#1b0b14 70%);line-height:1.7}header,footer{border-color:rgba(247,228,233,.18);background:rgba(27,11,20,.72);backdrop-filter:blur(14px)}header{position:sticky;top:0;border-bottom:1px solid rgba(247,228,233,.18)}.bar,main,footer>div{width:min(100% - 2rem,72rem);margin:auto}.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.8rem}.brand{color:#fff1f4;font-weight:700;letter-spacing:.18em;text-decoration:none}.brand span{color:#e7a9ba}nav{display:flex;flex-wrap:wrap;gap:.8rem 1.1rem}nav a,footer a{color:#f7e4e9;text-underline-offset:.2em;font-size:.9rem}main{padding:clamp(2rem,7vw,5rem) 0 4rem}article{max-width:52rem;margin:auto;padding:clamp(1.25rem,4vw,3rem);border:1px solid rgba(231,169,186,.25);border-radius:1rem;background:linear-gradient(145deg,rgba(110,45,64,.58),rgba(56,26,39,.5));box-shadow:0 1.5rem 4rem rgba(10,3,8,.28)}h1,h2{font-family:Georgia,serif;line-height:1.15;color:#fff1f4}h1{font-size:clamp(2.2rem,6vw,4.5rem);margin-top:0}h2{margin-top:2.2rem}a{color:#f7c3d2}li{margin:.45rem 0}footer{border-top:1px solid rgba(247,228,233,.18);padding:1.6rem 0}footer p{margin:.7rem 0;color:rgba(247,228,233,.7)}@media(max-width:620px){.bar{align-items:flex-start;flex-direction:column;padding:1rem 0}.brand{font-size:.8rem}nav{gap:.5rem .8rem}nav a{font-size:.8rem}}
-</style></head><body><header><div class="bar"><a class="brand" href="/">ASK A ECHORA<span>.</span></a><nav aria-label="Policy navigation"><a href="/">Home</a><a href="/privacy.html" aria-current="page">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/guidelines.html">User Guidelines</a><a href="/safety.html">Safety Protocol</a></nav></div></header><main><article><h1>Echora Privacy Policy</h1><p><strong>Draft for review — complete every bracketed item before publishing.</strong> This is a plain-language product draft, not legal advice. Have it reviewed for the laws and locations that apply to the operator and visitors.</p><p><strong>Last updated:</strong> December 23, 2026</p><p><strong>Operator:</strong> [LEGAL NAME OR ORGANIZATION]</p><p><strong>Privacy contact:</strong> [PRIVACY CONTACT EMAIL OR POSTAL ADDRESS]</p><h2>What Echora does</h2><p>Echora lets visitors leave a thought, discover and respond to other thoughts, and retrieve responses to their own thought with a private access code. The current website does not require an account and does not ask for a name or email address to use these features.</p><h2>Information processed</h2><ul><li><strong>Thoughts and replies:</strong> Text you submit and its creation time are stored in the Echora database. Thoughts may be shown to other visitors through randomized discovery. Replies are returned by the retrieval feature when a valid access code is supplied.</li><li><strong>Access code:</strong> When you leave a thought, Echora generates a random code and shows it to you once. The database stores a hash, not the original code. The code is a bearer secret: anyone who obtains it may retrieve that thought and its replies. Keep it private. The current website has no self-service deletion feature.</li><li><strong>Visitor token:</strong> The browser creates a random token and keeps it in local storage to support rate limits and prevent responding to your own thought. The server stores hashes of tokens, not the raw token. This token is pseudonymous; it does not verify who you are. Clearing browser storage creates a new token and does not delete thoughts or replies already stored.</li><li><strong>Preferences:</strong> The browser stores your selected language and theme in local storage.</li><li><strong>Abuse-prevention data:</strong> The API keeps hashed action keys and rate-limit counters for fixed windows. Expired counters are cleaned during API requests and by an optional scheduled cleanup if enabled.</li><li><strong>Verification data:</strong> If repeated posting or replying triggers Cloudflare Turnstile, your browser loads its verification service and sends the verification response to the Echora API. Cloudflare may process technical information as part of that service.</li><li><strong>Service and analytics data:</strong> The site is hosted on Vercel, uses Supabase for its API and database, and includes Vercel Analytics. These providers may process technical request or usage information under their own configurations and terms. Their exact retention periods, processing locations, and logging settings are not specified by this repository and must be confirmed by the operator before publication.</li></ul><p>The Echora API does not use IP addresses for its application rate limits. This does <strong>not</strong> mean hosting, database, analytics, verification, or network providers never process IP addresses or other technical metadata.</p><h2>How information is used</h2><p>Information is used to provide posting, discovery, replies, retrieval, abuse prevention, service operation, and site analytics. The browser sends requests to a Supabase Edge Function; it does not query the private application tables directly.</p><h2>Visibility and confidentiality</h2><p>Treat every thought as content that may be read by other visitors. Discovery is randomized, but it is not a private journal. Replies are not part of the discovery feed; however, anyone with the relevant access code can retrieve them. Echora does not verify the identity of the person using a code and cannot promise confidentiality for submitted content.</p><p>Do not include passwords, contact details, precise location, financial or identity information, confidential material, or sensitive personal information about yourself or another person.</p><h2>Retention and deletion</h2><p>The current application has no user-facing deletion or editing feature and no configured automatic deletion period for thoughts or replies. They may remain in the database until the operator deletes them. Rate-limit counters have separate, short-lived expiry windows. Provider logs, backups, and analytics retention are controlled by provider configuration and are not established in this repository. To request review of doxxing or harmful content, use the published <a href="/.well-known/security.txt">Security contact</a>. Do not include a private access code in an ordinary message.</p><p>To ask about a privacy request, use the published <a href="/.well-known/security.txt">Security contact</a> until a separate privacy contact is published. The operator must define a reasonable verification and response process before launch. The visitor token is not an account identifier, so Echora may not be able to reliably locate all information associated with a person.</p><h2>Children</h2><p>The website has no age-verification feature. It is not designed for children below <strong>[SET MINIMUM AGE AFTER LEGAL REVIEW]</strong>. If you believe a child has submitted personal information, contact <strong>[PRIVACY CONTACT EMAIL]</strong>.</p><h2>Changes and contact</h2><p>The operator may update this policy. The publication location for the current version is <strong>[LINK TO PUBLISHED POLICY]</strong>. For privacy questions or requests, contact <strong>[PRIVACY CONTACT EMAIL OR POSTAL ADDRESS]</strong>.</p></article></main><footer><div><a class="brand" href="/">ASK A ECHORA<span>.</span></a><p>Leave a thought. Receive an echo. A quiet space for anonymous, thoughtful exchange.</p><nav aria-label="Footer policy navigation"><a href="/">Home</a><a href="/privacy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/guidelines.html">User Guidelines</a><a href="/safety.html">Safety Protocol</a><a href="/.well-known/security.txt">Security contact</a></nav></div></footer></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Echora Privacy Policy">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<title>Echora Privacy Policy</title>
+<style> :root{color-scheme:dark;background:#1b0b14;color:#f7e4e9;font-family:Arial,sans-serif}*{box-sizing:border-box}body{min-width:320px;margin:0;background:radial-gradient(circle at 80% 0%,#98546d 0,transparent 35rem),linear-gradient(145deg,#381a27,#1b0b14 70%);line-height:1.7}header,footer{border-color:rgba(247,228,233,.18);background:rgba(27,11,20,.72);backdrop-filter:blur(14px)}header{position:sticky;top:0;border-bottom:1px solid rgba(247,228,233,.18)}.bar,main,footer>div{width:min(100% - 2rem,72rem);margin:auto}.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:4.8rem}.brand{color:#fff1f4;font-weight:700;letter-spacing:.18em;text-decoration:none}.brand span{color:#e7a9ba}nav{display:flex;flex-wrap:wrap;gap:.8rem 1.1rem}nav a,footer a{color:#f7e4e9;text-underline-offset:.2em;font-size:.9rem}main{padding:clamp(2rem,7vw,5rem) 0 4rem}article{max-width:52rem;margin:auto;padding:clamp(1.25rem,4vw,3rem);border:1px solid rgba(231,169,186,.25);border-radius:1rem;background:linear-gradient(145deg,rgba(110,45,64,.58),rgba(56,26,39,.5));box-shadow:0 1.5rem 4rem rgba(10,3,8,.28)}h1,h2{font-family:Georgia,serif;line-height:1.15;color:#fff1f4}h1{font-size:clamp(2.2rem,6vw,4.5rem);margin-top:0}h2{margin-top:2.2rem}a{color:#f7c3d2}li{margin:.45rem 0}footer{border-top:1px solid rgba(247,228,233,.18);padding:1.6rem 0}footer p{margin:.7rem 0;color:rgba(247,228,233,.7)}@media(max-width:620px){.bar{align-items:flex-start;flex-direction:column;padding:1rem 0}.brand{font-size:.8rem}nav{gap:.5rem .8rem}nav a{font-size:.8rem}}
+</style>
+</head>
+<body>
+<header>
+<div class="bar">
+<a class="brand" href="/">ASK A ECHORA<span>.</span>
+</a>
+<nav aria-label="Policy navigation">
+<a href="/">Home</a>
+<a href="/privacy.html" aria-current="page">Privacy Policy</a>
+<a href="/terms.html">Terms of Use</a>
+<a href="/guidelines.html">User Guidelines</a>
+<a href="/safety.html">Safety Protocol</a>
+</nav>
+<small>Last updated: 28/12/26 22:32:23</small>
+</div>
+</header>
+<main>
+<article>
+<h1>Echora Privacy Policy</h1>
+<p>
+<strong>Draft for review — complete every bracketed item before publishing.</strong> This is a plain-language product draft, not legal advice. Have it reviewed for the laws and locations that apply to the operator and visitors.</p>
+<p>
+<strong>Last updated:</strong> December 23, 2026</p>
+<p>
+<strong>Operator:</strong> [LEGAL NAME OR ORGANIZATION]</p>
+<p>
+<strong>Privacy contact:</strong> [PRIVACY CONTACT EMAIL OR POSTAL ADDRESS]</p>
+<h2>What Echora does</h2>
+<p>Echora lets visitors leave a thought, discover and respond to other thoughts, and retrieve responses to their own thought with a private access code. The current website does not require an account and does not ask for a name or email address to use these features.</p>
+<h2>Information processed</h2>
+<ul>
+<li>
+<strong>Thoughts and replies:</strong> Text you submit and its creation time are stored in the Echora database. Thoughts may be shown to other visitors through randomized discovery. Replies are returned by the retrieval feature when a valid access code is supplied.</li>
+<li>
+<strong>Access code:</strong> When you leave a thought, Echora generates a random code and shows it to you once. The database stores a hash, not the original code. The code is a bearer secret: anyone who obtains it may retrieve that thought and its replies. Keep it private. The current website has no self-service deletion feature.</li>
+<li>
+<strong>Visitor token:</strong> The browser creates a random token and keeps it in local storage to support rate limits and prevent responding to your own thought. The server stores hashes of tokens, not the raw token. This token is pseudonymous; it does not verify who you are. Clearing browser storage creates a new token and does not delete thoughts or replies already stored.</li>
+<li>
+<strong>Preferences:</strong> The browser stores your selected language and theme in local storage.</li>
+<li>
+<strong>Abuse-prevention data:</strong> The API keeps hashed action keys and rate-limit counters for fixed windows. Expired counters are cleaned during API requests and by an optional scheduled cleanup if enabled.</li>
+<li>
+<strong>Verification data:</strong> If repeated posting or replying triggers Cloudflare Turnstile, your browser loads its verification service and sends the verification response to the Echora API. Cloudflare may process technical information as part of that service.</li>
+<li>
+<strong>Service and analytics data:</strong> The site is hosted on Vercel, uses Supabase for its API and database, and includes Vercel Analytics. These providers may process technical request or usage information under their own configurations and terms. Their exact retention periods, processing locations, and logging settings are not specified by this repository and must be confirmed by the operator before publication.</li>
+</ul>
+<p>The Echora API does not use IP addresses for its application rate limits. This does <strong>not</strong> mean hosting, database, analytics, verification, or network providers never process IP addresses or other technical metadata.</p>
+<h2>How information is used</h2>
+<p>Information is used to provide posting, discovery, replies, retrieval, abuse prevention, service operation, and site analytics. The browser sends requests to a Supabase Edge Function; it does not query the private application tables directly.</p>
+<h2>Visibility and confidentiality</h2>
+<p>Treat every thought as content that may be read by other visitors. Discovery is randomized, but it is not a private journal. Replies are not part of the discovery feed; however, anyone with the relevant access code can retrieve them. Echora does not verify the identity of the person using a code and cannot promise confidentiality for submitted content.</p>
+<p>Do not include passwords, contact details, precise location, financial or identity information, confidential material, or sensitive personal information about yourself or another person.</p>
+<h2>Retention and deletion</h2>
+<p>The current application has no user-facing deletion or editing feature and no configured automatic deletion period for thoughts or replies. They may remain in the database until the operator deletes them. Rate-limit counters have separate, short-lived expiry windows. Provider logs, backups, and analytics retention are controlled by provider configuration and are not established in this repository. To request review of doxxing or harmful content, use the published <a href="/.well-known/security.txt">Security contact</a>. Do not include a private access code in an ordinary message.</p>
+<p>To ask about a privacy request, use the published <a href="/.well-known/security.txt">Security contact</a> until a separate privacy contact is published. The operator must define a reasonable verification and response process before launch. The visitor token is not an account identifier, so Echora may not be able to reliably locate all information associated with a person.</p>
+<h2>Children</h2>
+<p>The website has no age-verification feature. It is not designed for children below <strong>[SET MINIMUM AGE AFTER LEGAL REVIEW]</strong>. If you believe a child has submitted personal information, contact <strong>[PRIVACY CONTACT EMAIL]</strong>.</p>
+<h2>Changes and contact</h2>
+<p>The operator may update this policy. The publication location for the current version is <strong>https://askaechora.vercel.app/privacy.html</strong>. For privacy questions or requests, contact <strong>[PRIVACY CONTACT EMAIL OR POSTAL ADDRESS]</strong>.</p>
+</article>
+</main>
+<footer>
+<div>
+<a class="brand" href="/">ASK A ECHORA<span>.</span>
+</a>
+<p>Leave a thought. Receive an echo. A quiet space for anonymous, thoughtful exchange.</p>
+<nav aria-label="Footer policy navigation">
+<a href="/">Home</a>
+<a href="/privacy.html">Privacy Policy</a>
+<a href="/terms.html">Terms of Use</a>
+<a href="/guidelines.html">User Guidelines</a>
+<a href="/safety.html">Safety Protocol</a>
+<a href="/.well-known/security.txt">Security contact</a>
+</nav>
+</div>
+</footer>
+</body>
+</html>
