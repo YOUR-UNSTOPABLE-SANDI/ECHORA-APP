@@ -3584,6 +3584,29 @@ html[data-theme="dark"] .menu-footer {
   line-height: 1.6;
 }
 
+.inline-crisis-resources {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 1rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 2px solid var(--blush);
+  border-radius: 0.55rem;
+  background: rgba(27, 11, 20, 0.22);
+  color: var(--mist);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.inline-crisis-resources strong {
+  color: var(--mist);
+}
+
+.inline-crisis-resources a {
+  color: var(--blush);
+  font-weight: 700;
+  text-underline-offset: 0.18em;
+}
+
 .guide-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);

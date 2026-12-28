@@ -36,9 +36,9 @@ Do not include passwords, contact details, precise location, financial or identi
 
 ## Retention and deletion
 
-The current application has no user-facing deletion or editing feature and no configured automatic deletion period for thoughts or replies. They may remain in the database until the operator deletes them. Rate-limit counters have separate, short-lived expiry windows. Provider logs, backups, and analytics retention are controlled by provider configuration and are not established in this repository.
+The current application has no user-facing deletion or editing feature and no configured automatic deletion period for thoughts or replies. They may remain in the database until the operator deletes them. Rate-limit counters have separate, short-lived expiry windows. Provider logs, backups, and analytics retention are controlled by provider configuration and are not established in this repository. To request review of doxxing or harmful content, use the published [Security contact](https://askaechora.vercel.app/.well-known/security.txt). Do not include a private access code in an ordinary message.
 
-To ask about a privacy request, contact **[PRIVACY CONTACT EMAIL]**. The operator must define a reasonable verification and response process before launch. The visitor token is not an account identifier, so Echora may not be able to reliably locate all information associated with a person. Do not send an access code in an ordinary support message.
+To ask about a privacy request, use the published [Security contact](https://askaechora.vercel.app/.well-known/security.txt) until a separate privacy contact is published. The operator must define a reasonable verification and response process before launch. The visitor token is not an account identifier, so Echora may not be able to reliably locate all information associated with a person.
 
 ## Children
 

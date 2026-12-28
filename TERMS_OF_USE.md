@@ -40,7 +40,7 @@ See the [User Guidelines](./USER_GUIDELINES.md) for more detail.
 
 Echora is not an emergency, crisis-support, medical, legal, or counseling service. It is not continuously monitored. If someone may be in immediate danger, contact local emergency services or a qualified crisis resource; do not rely on Echora for urgent help.
 
-The operator may restrict access or remove content when reasonably necessary to protect visitors, the service, or comply with law, subject to applicable law and available operational controls. The current website does not include a moderation or reporting interface.
+The operator may restrict access or remove content when reasonably necessary to protect visitors, the service, or comply with law, subject to applicable law and available operational controls. The current website does not include a moderation or reporting interface. To request review of doxxing or harmful content, use the published [Security contact](https://askaechora.vercel.app/.well-known/security.txt). The [Privacy Policy](./PRIVACY_POLICY.md) explains hosting, provider processing, and privacy request limits.
 
 ## Disclaimers and liability
 
