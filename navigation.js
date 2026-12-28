@@ -339,6 +339,12 @@
     });
   });
 
+  menu.querySelectorAll('a[href$=".html"], a[href^="index.html#"]').forEach(function (link) {
+    link.addEventListener("click", function () {
+      closeMenu(false);
+    });
+  });
+
   window.addEventListener("hashchange", function () {
     const targetId = window.location.hash.slice(1);
     if (targetId === "home" || !targetId) {
