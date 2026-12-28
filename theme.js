@@ -8,9 +8,10 @@
 
   const storageKey = "echora.theme";
   const savedTheme = localStorage.getItem(storageKey);
+  const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
   const initialTheme = savedTheme === "dark" || savedTheme === "light"
     ? savedTheme
-    : "light";
+    : systemPrefersDark ? "dark" : "light";
 
   function applyTheme(theme) {
     document.documentElement.dataset.theme = theme;
