@@ -1,0 +1,13 @@
+/* TEAM */
+Product: Ask A Echora
+Website: https://askaechora.vercel.app/
+
+/* STACK */
+Frontend: Vanilla HTML, CSS, and JavaScript
+API: Supabase Edge Functions
+Database: Supabase PostgreSQL
+Hosting: Vercel
+
+/* NOTE */
+This project is an anonymous thought-and-response service. Please report
+security issues through /.well-known/security.txt.

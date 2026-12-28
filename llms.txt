@@ -1,0 +1,21 @@
+# Ask A Echora
+
+> Leave a thought. Receive an echo.
+
+Ask A Echora is a small anonymous thought-and-response website. Visitors can
+leave a thought, discover eligible thoughts from other visitors, respond once,
+and retrieve replies to their own thought with a private access code.
+
+## Public site
+
+- Homepage: https://askaechora.vercel.app/
+- Sitemap: https://askaechora.vercel.app/sitemap.xml
+- Security contact: https://askaechora.vercel.app/.well-known/security.txt
+
+## Important behavior
+
+- No account or public profile is required.
+- Access codes are private bearer secrets and should not be shared.
+- Thought and reply content should not include sensitive personal information.
+- The service is anonymous in its user interface, but hosting and infrastructure
+  providers may process technical metadata.
