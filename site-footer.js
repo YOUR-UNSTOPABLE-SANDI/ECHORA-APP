@@ -76,6 +76,24 @@
   let reviewCaptchaToken = null;
   let reviewCaptchaWidget = null;
   let reviewTurnstilePromise = null;
+  function resetReviewCaptcha() {
+    const container = reviewDialog.querySelector("[data-review-turnstile]");
+    reviewCaptchaToken = null;
+    if (reviewCaptchaWidget !== null && reviewCaptchaWidget !== undefined
+      && window.turnstile && typeof window.turnstile.reset === "function") {
+      try {
+        window.turnstile.reset(reviewCaptchaWidget);
+      } catch {
+        // A consumed or expired widget can throw during reset; the submitted
+        // review is already stored, so cleanup must never turn success into an error.
+      }
+    }
+    reviewCaptchaWidget = null;
+    if (container) {
+      container.hidden = true;
+      container.replaceChildren();
+    }
+  }
   async function prepareReviewTurnstile() {
     const container = reviewDialog.querySelector("[data-review-turnstile]");
     if (!apiConfig.turnstileSiteKey || reviewCaptchaWidget !== null) return;
@@ -85,7 +103,13 @@
         await reviewTurnstilePromise;
       }
       container.hidden = false;
-      reviewCaptchaWidget = window.turnstile.render(container, { sitekey: apiConfig.turnstileSiteKey, action: "submit-review", callback: (token) => { reviewCaptchaToken = token; } });
+      reviewCaptchaWidget = window.turnstile.render(container, {
+        sitekey: apiConfig.turnstileSiteKey,
+        action: "submit-review",
+        callback: (token) => { reviewCaptchaToken = token; },
+        "expired-callback": () => { reviewCaptchaToken = null; reviewDialog.querySelector("[data-review-status]").textContent = "The verification expired. Complete it again before publishing."; },
+        "error-callback": () => { reviewCaptchaToken = null; reviewDialog.querySelector("[data-review-status]").textContent = "Cloudflare verification could not connect. Reload the check and try again."; },
+      });
     } catch { reviewDialog.querySelector("[data-review-status]").textContent = text("captchaLoad"); }
   }
   reviewDialog.querySelector("form").addEventListener("submit", async (event) => {
@@ -103,8 +127,7 @@
       status.textContent = result.message || "Your review was published.";
       event.currentTarget.reset();
       reviewWordCount.textContent = `0 / 50 ${text("reviewWords")}`;
-      reviewCaptchaToken = null;
-      if (reviewCaptchaWidget !== null && window.turnstile) window.turnstile.reset(reviewCaptchaWidget);
+      resetReviewCaptcha();
       await loadPublishedReviews();
     } catch (error) { status.textContent = error.message; }
   });
