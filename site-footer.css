@@ -1,0 +1,115 @@
+/* Shared footer material system. It is intentionally independent from page layouts. */
+.footer-engagement {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: clamp(3rem, 7vw, 6rem) auto 0;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 4rem);
+  border-top: 1px solid rgba(231, 169, 186, .22);
+  border-bottom: 1px solid rgba(231, 169, 186, .18);
+  background:
+    radial-gradient(circle at 14% 20%, rgba(231, 169, 186, .14), transparent 22rem),
+    linear-gradient(120deg, rgba(56, 26, 39, .92), rgba(27, 11, 20, .96));
+}
+.footer-engagement::before { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, transparent, rgba(231, 169, 186, .08), transparent); transform: translateX(-100%); animation: footer-sheen 9s ease-in-out infinite; content: ""; pointer-events: none; }
+.footer-engagement-shell { width: min(100%, 76rem); margin-inline: auto; }
+.footer-engagement-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 1.6fr) minmax(13rem, .9fr); gap: clamp(1rem, 4vw, 4rem); align-items: end; }
+.footer-section-kicker { color: #e7a9ba; font-size: .7rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.footer-engagement-intro h2 { margin: .5rem 0 0; color: #fff5f7; font: 500 clamp(1.7rem, 4vw, 3rem)/1.02 "Playfair Display", Georgia, serif; }
+.footer-engagement-intro p { margin: 0; color: rgba(247, 228, 233, .68); font-size: .86rem; line-height: 1.55; }
+.footer-engagement-cta { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.8rem; margin-top: 1.5rem; padding: .65rem 1rem; border: 1px solid rgba(231, 169, 186, .42); border-radius: 999px; background: linear-gradient(135deg, rgba(231, 169, 186, .2), rgba(133, 65, 92, .28)); color: #fff5f7; font: 700 .78rem/1 inherit; cursor: pointer; transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease; }
+.footer-engagement-cta:hover, .footer-engagement-cta:focus-visible { transform: translateY(-3px); background: rgba(231, 169, 186, .3); box-shadow: 0 1rem 2rem rgba(10, 3, 8, .24); }
+.footer-engagement-cta svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
+.footer-engagement .footer-review-window { margin-top: 1.5rem; }
+.footer-engagement .footer-review-panel { margin-top: 0; }
+.footer-engagement .footer-connect { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.5rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(231, 169, 186, .14); }
+.footer-engagement .footer-connect p { flex: 1 1 26rem; }
+.footer-engagement .footer-socials { margin-left: auto; }
+.footer-engagement .footer-review-empty { min-height: 2rem; }
+@keyframes footer-sheen { 0%, 55% { transform: translateX(-100%); } 78%, 100% { transform: translateX(100%); } }
+.site-footer {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: clamp(3rem, 8vw, 7rem);
+  padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 4vw, 4rem) 1.5rem;
+  border-top: 1px solid rgba(231, 169, 186, .28);
+  background:
+    radial-gradient(circle at 8% 0%, rgba(231, 169, 186, .2), transparent 30rem),
+    radial-gradient(circle at 92% 100%, rgba(152, 84, 109, .22), transparent 28rem),
+    linear-gradient(145deg, #381a27 0%, #24131c 56%, #1b0b14 100%);
+  color: #f7e4e9;
+  box-shadow: inset 0 1px rgba(247, 228, 233, .12), 0 -1.5rem 4rem rgba(27, 11, 20, .12);
+}
+
+.site-footer::before {
+  position: absolute;
+  z-index: -1;
+  inset: 10% -10% auto;
+  height: 14rem;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(231, 169, 186, .08), transparent);
+  filter: blur(18px);
+  content: "";
+  pointer-events: none;
+}
+
+.footer-shell { width: min(100%, 76rem); margin-inline: auto; }
+.footer-identity { display: grid; grid-template-columns: minmax(14rem, .9fr) minmax(0, 1.5fr); gap: clamp(2rem, 8vw, 8rem); align-items: end; }
+.footer-brand-lockup { max-width: 30rem; }
+.footer-wordmark { display: inline-flex; color: #fff5f7; font-size: .9rem; font-weight: 700; letter-spacing: .2em; text-decoration: none; }
+.footer-wordmark span { color: #e7a9ba; }
+.footer-tagline { max-width: 30rem; margin: 1rem 0 0; color: rgba(247, 228, 233, .76); font: 500 clamp(1.2rem, 2vw, 1.75rem)/1.2 "Cormorant Garamond", Georgia, serif; }
+.footer-safety-note, .footer-privacy-note { display: flex; gap: .55rem; align-items: flex-start; max-width: 38rem; margin: 1rem 0 0; color: rgba(247, 228, 233, .62); font-size: .82rem; line-height: 1.55; }
+.footer-privacy-note svg { width: 1rem; height: 1rem; flex: 0 0 1rem; margin-top: .18rem; fill: none; stroke: #e7a9ba; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
+.footer-links-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 3rem; }
+.footer-col h3, .footer-connect h3 { margin: 0 0 .8rem; color: #e7a9ba; font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; }
+.footer-col ul { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.footer-link, .footer-link-btn { display: inline-flex; width: max-content; max-width: 100%; align-items: center; gap: .55rem; padding: .38rem .55rem .38rem 0; border: 0; background: transparent; color: rgba(247, 228, 233, .82); font: inherit; font-size: .88rem; text-align: left; text-decoration: none; cursor: pointer; transition: color 160ms ease, transform 160ms ease, background-color 160ms ease; }
+.footer-link:hover, .footer-link-btn:hover, .footer-link:focus-visible, .footer-link-btn:focus-visible { color: #fff5f7; transform: translateX(3px); }
+.footer-link:hover svg, .footer-link-btn:hover svg, .footer-link:focus-visible svg, .footer-link-btn:focus-visible svg { color: #e7a9ba; transform: rotate(-6deg) scale(1.1); }
+.footer-link svg, .footer-link-btn svg, .footer-social-link svg { width: 1.05rem; height: 1.05rem; flex: 0 0 1.05rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; transition: transform 160ms ease, color 160ms ease; }
+.footer-connect { display: grid; gap: .75rem; align-content: start; }
+.footer-connect p { margin: 0; color: rgba(247, 228, 233, .68); font-size: .84rem; line-height: 1.55; }
+.footer-socials { display: flex; flex-wrap: wrap; gap: .55rem; }
+.footer-social-link { display: inline-grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid rgba(231, 169, 186, .28); border-radius: 50%; background: rgba(231, 169, 186, .08); color: #f7e4e9; text-decoration: none; transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+.footer-social-link:hover, .footer-social-link:focus-visible { transform: translateY(-3px); border-color: #e7a9ba; background: rgba(231, 169, 186, .2); box-shadow: 0 .65rem 1.5rem rgba(10, 3, 8, .28); }
+.footer-control-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .25rem; }
+.footer-control { min-height: 2.35rem; padding: .45rem .75rem; border: 1px solid rgba(231, 169, 186, .28); border-radius: 999px; background: rgba(231, 169, 186, .08); color: #f7e4e9; font: 700 .75rem/1 inherit; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease; }
+.footer-control:hover, .footer-control:focus-visible { transform: translateY(-1px); border-color: #e7a9ba; background: rgba(231, 169, 186, .2); }
+.footer-review-panel { margin-top: clamp(2.5rem, 6vw, 5rem); padding: clamp(1.2rem, 3vw, 2rem); border: 1px solid rgba(231, 169, 186, .22); border-radius: 1.35rem; background: linear-gradient(135deg, rgba(231, 169, 186, .1), rgba(56, 26, 39, .28)); box-shadow: inset 0 1px rgba(247, 228, 233, .08); }
+.footer-review-heading { display: flex; justify-content: space-between; gap: 1rem; align-items: end; }
+.footer-review-heading h3 { margin: 0; color: #fff5f7; font: 500 clamp(1.45rem, 3vw, 2.2rem)/1 "Playfair Display", Georgia, serif; }
+.footer-review-heading p { max-width: 34rem; margin: .5rem 0 0; color: rgba(247, 228, 233, .68); font-size: .84rem; }
+.footer-review-window { position: relative; overflow: hidden; margin-top: 1.2rem; }
+.footer-review-track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3rem) / 4); gap: 1rem; transition: transform 360ms cubic-bezier(.2,.75,.25,1); }
+.footer-review-card { min-height: 8rem; padding: 1rem; border: 1px solid rgba(231, 169, 186, .18); border-radius: 1rem; background: rgba(27, 11, 20, .28); }
+.footer-review-stars { color: #e7a9ba; letter-spacing: .16em; }
+.footer-review-card p { margin: .6rem 0 0; color: rgba(247, 228, 233, .82); font-size: .86rem; line-height: 1.5; }
+.footer-review-empty { margin: 1rem 0 0; color: rgba(247, 228, 233, .66); font-size: .86rem; }
+.footer-review-controls { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
+.footer-review-button { width: 2.35rem; height: 2.35rem; border: 1px solid rgba(231, 169, 186, .28); border-radius: 50%; background: rgba(231, 169, 186, .08); color: #f7e4e9; cursor: pointer; }
+.footer-review-button:disabled { opacity: .38; cursor: not-allowed; }
+.footer-review-button:not(:disabled):hover { border-color: #e7a9ba; background: rgba(231, 169, 186, .2); }
+.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .6rem 2rem; margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid rgba(231, 169, 186, .16); color: rgba(247, 228, 233, .58); font-size: .76rem; }
+.footer-bottom-controls { display: flex; gap: .5rem; order: 5; margin-left: auto; }
+.footer-theme-control svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; vertical-align: middle; }
+.footer-bottom p { margin: 0; }
+.footer-updated { color: rgba(247, 228, 233, .56); font-variant-numeric: tabular-nums; }
+.footer-dialog { width: min(100% - 2rem, 36rem); padding: 0; border: 1px solid rgba(231, 169, 186, .34); border-radius: 1.3rem; background: #381a27; color: #f7e4e9; box-shadow: 0 2rem 5rem rgba(10, 3, 8, .45); }
+.footer-dialog::backdrop { background: rgba(27, 11, 20, .68); backdrop-filter: blur(12px); }
+.footer-dialog-card { padding: clamp(1.3rem, 4vw, 2.25rem); }
+.footer-dialog-header { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
+.footer-dialog h2 { margin: 0; color: #fff5f7; font: 500 clamp(1.8rem, 5vw, 2.6rem)/1.05 "Playfair Display", Georgia, serif; }
+.footer-dialog p { color: rgba(247, 228, 233, .7); }
+.footer-dialog-close { width: 2.4rem; height: 2.4rem; border: 1px solid rgba(231, 169, 186, .3); border-radius: 50%; background: transparent; color: #f7e4e9; cursor: pointer; }
+.footer-feedback-form { display: grid; gap: .8rem; margin-top: 1.25rem; }
+.footer-feedback-form label { display: grid; gap: .35rem; color: #e7a9ba; font-size: .78rem; font-weight: 700; }
+.footer-feedback-form input, .footer-feedback-form textarea { width: 100%; border: 1px solid rgba(231, 169, 186, .28); border-radius: .7rem; background: rgba(27, 11, 20, .38); color: #fff5f7; font: inherit; padding: .75rem .85rem; }
+.footer-feedback-form textarea { min-height: 8rem; resize: vertical; }
+.footer-feedback-form input:focus, .footer-feedback-form textarea:focus { outline: 2px solid #e7a9ba; outline-offset: 2px; }
+.footer-feedback-actions { display: flex; justify-content: flex-end; gap: .6rem; }
+.footer-feedback-submit { border: 0; border-radius: 999px; background: linear-gradient(125deg, #c27c92, #85415c); color: #fff; font-weight: 700; padding: .7rem 1rem; cursor: pointer; }
+@media (max-width: 760px) { .footer-identity { grid-template-columns: 1fr; gap: 2rem; } .footer-engagement-intro { grid-template-columns: 1fr; gap: .75rem; } .footer-engagement-cta { margin-top: .75rem; } .footer-review-heading { display: block; } .footer-review-track { grid-auto-columns: calc((100% - 1rem) / 2); } .footer-bottom-controls { order: 0; margin-left: 0; } }
+@media (max-width: 460px) { .site-footer { padding-inline: 1rem; } .footer-links-grid { grid-template-columns: 1fr; gap: 1.25rem; } .footer-review-track { grid-auto-columns: calc((100% - 1rem) / 2); } .footer-bottom { display: grid; } }
+@media (prefers-reduced-motion: reduce) { .footer-engagement::before { animation: none; } .footer-link, .footer-link-btn, .footer-social-link, .footer-control, .footer-review-track, .footer-engagement-cta { transition: none; } }
