@@ -5,11 +5,11 @@
   if (!footer) return;
 
   const copy = {
-    en: { contact: "Contact", feedback: "Feedback & suggestions", reviews: "Community notes", reviewIntro: "Real visitor reviews will appear here after the review service is connected.", socialIntro: "Only published destinations are shown here. Social profiles will be added when official accounts exist.", noReviews: "No public reviews have been published yet. This section will populate when the review service is connected.", email: "Email the safety contact", social: "Contact channels", contactTitle: "Send feedback", contactCopy: "This opens your email app with the published safety address. Do not include private access codes or sensitive personal information.", name: "Your name (optional)", message: "Feedback or suggestion", send: "Open email", close: "Close", previous: "Previous reviews", next: "Next reviews", language: "Language", theme: "Theme", mail: "Email security contact", security: "Security.txt" },
-    fr: { contact: "Contact", feedback: "Retours et suggestions", reviews: "Notes de la communauté", reviewIntro: "Les avis réels apparaîtront ici lorsque le service d’avis sera connecté.", socialIntro: "Seuls les canaux publiés apparaissent ici. Les profils sociaux seront ajoutés lorsque des comptes officiels existeront.", noReviews: "Aucun avis public n’a encore été publié. Cette section sera alimentée lorsque le service d’avis sera connecté.", email: "Écrire au contact de sécurité", social: "Canaux de contact", contactTitle: "Envoyer un retour", contactCopy: "Votre application de messagerie s’ouvrira avec l’adresse de sécurité publiée. N’incluez pas de codes d’accès privés ni d’informations sensibles.", name: "Votre nom (facultatif)", message: "Retour ou suggestion", send: "Ouvrir l’e-mail", close: "Fermer", previous: "Avis précédents", next: "Avis suivants", language: "Langue", theme: "Thème", mail: "Contacter la sécurité par e-mail", security: "Security.txt" },
-    es: { contact: "Contacto", feedback: "Comentarios y sugerencias", reviews: "Notas de la comunidad", reviewIntro: "Las reseñas reales aparecerán aquí cuando se conecte el servicio de reseñas.", socialIntro: "Aquí solo aparecen destinos publicados. Los perfiles sociales se añadirán cuando existan cuentas oficiales.", noReviews: "Todavía no se han publicado reseñas. Esta sección se llenará cuando se conecte el servicio de reseñas.", email: "Escribir al contacto de seguridad", social: "Canales de contacto", contactTitle: "Enviar comentarios", contactCopy: "Se abrirá tu aplicación de correo con la dirección de seguridad publicada. No incluyas códigos privados ni información sensible.", name: "Tu nombre (opcional)", message: "Comentario o sugerencia", send: "Abrir correo", close: "Cerrar", previous: "Reseñas anteriores", next: "Reseñas siguientes", language: "Idioma", theme: "Tema", mail: "Correo de seguridad", security: "Security.txt" },
-    ja: { contact: "連絡先", feedback: "ご意見・ご提案", reviews: "コミュニティの声", reviewIntro: "レビューサービス接続後、実際の訪問者レビューがここに表示されます。", socialIntro: "ここには公開済みの連絡先だけを表示します。公式アカウントができたらソーシャルリンクを追加します。", noReviews: "公開レビューはまだありません。レビューサービス接続後に、この欄へ表示されます。", email: "セキュリティ連絡先へメール", social: "連絡先", contactTitle: "フィードバックを送る", contactCopy: "公開されているセキュリティ連絡先を使ってメールアプリを開きます。秘密のアクセスコードや機密情報は書かないでください。", name: "名前（任意）", message: "ご意見・ご提案", send: "メールを開く", close: "閉じる", previous: "前のレビュー", next: "次のレビュー", language: "言語", theme: "テーマ", mail: "セキュリティへメール", security: "Security.txt" },
-    zh: { contact: "联系", feedback: "反馈与建议", reviews: "社区留言", reviewIntro: "连接评价服务后，真实访客评价会显示在这里。", socialIntro: "这里只显示已公布的联系渠道。官方账号建立后会添加社交链接。", noReviews: "目前还没有公开评价。连接评价服务后，这里会显示真实内容。", email: "发送邮件至安全联系人", social: "联系渠道", contactTitle: "发送反馈", contactCopy: "这会使用已公布的安全邮箱打开邮件应用。请勿包含私人访问码或敏感个人信息。", name: "姓名（可选）", message: "反馈或建议", send: "打开邮件", close: "关闭", previous: "上一组评价", next: "下一组评价", language: "语言", theme: "主题", mail: "发送安全邮件", security: "Security.txt" }
+    en: { contact: "Contact", feedback: "Feedback & suggestions", reviews: "Public reviews", reviewTitle: "What people say about Echora", reviewIntro: "Short, star-rated reviews from visitors who chose to share them.", socialIntro: "Only published destinations are shown here. Social profiles will be added when official accounts exist.", noReviews: "No public reviews have been posted yet.", email: "Email the safety contact", social: "Contact channels", contactTitle: "Send feedback", contactCopy: "This opens your email app with the published safety address. Do not include private access codes or sensitive personal information.", name: "Your name (optional)", message: "Feedback or suggestion", send: "Open email", close: "Close", previous: "Previous reviews", next: "Next reviews", language: "Language", theme: "Theme", mail: "Email security contact", security: "Security.txt", shareReview: "Share your review", reviewDialogCopy: "Leave a short review about Echora. It will be visible publicly after the security check.", rating: "Rating", reviewText: "Your review", reviewLimit: "Up to 50 words", publishReview: "Publish review", reviewWords: "words", reviewRange: "Keep your review between 1 and 50 words.", captcha: "Complete the human verification check first.", captchaLoad: "Human verification could not load." },
+    fr: { contact: "Contact", feedback: "Retours et suggestions", reviews: "Avis publics", reviewTitle: "Ce que les visiteurs pensent d’Echora", reviewIntro: "De courts avis notés par les visiteurs qui ont choisi de les partager.", socialIntro: "Seuls les canaux publiés apparaissent ici. Les profils sociaux seront ajoutés lorsque des comptes officiels existeront.", noReviews: "Aucun avis public n’a encore été publié.", email: "Écrire au contact de sécurité", social: "Canaux de contact", contactTitle: "Envoyer un retour", contactCopy: "Votre application de messagerie s’ouvrira avec l’adresse de sécurité publiée. N’incluez pas de codes d’accès privés ni d’informations sensibles.", name: "Votre nom (facultatif)", message: "Retour ou suggestion", send: "Ouvrir l’e-mail", close: "Fermer", previous: "Avis précédents", next: "Avis suivants", language: "Langue", theme: "Thème", mail: "Contacter la sécurité par e-mail", security: "Security.txt", shareReview: "Partager un avis", reviewDialogCopy: "Laissez un court avis sur Echora. Il sera visible publiquement après le contrôle de sécurité.", rating: "Note", reviewText: "Votre avis", reviewLimit: "Jusqu’à 50 mots", publishReview: "Publier l’avis", reviewWords: "mots", reviewRange: "Votre avis doit contenir de 1 à 50 mots.", captcha: "Terminez la vérification humaine.", captchaLoad: "La vérification humaine n’a pas pu se charger." },
+    es: { contact: "Contacto", feedback: "Comentarios y sugerencias", reviews: "Reseñas públicas", reviewTitle: "Lo que la gente dice de Echora", reviewIntro: "Reseñas breves con estrellas de visitantes que decidieron compartirlas.", socialIntro: "Aquí solo aparecen destinos publicados. Los perfiles sociales se añadirán cuando existan cuentas oficiales.", noReviews: "Todavía no se han publicado reseñas públicas.", email: "Escribir al contacto de seguridad", social: "Canales de contacto", contactTitle: "Enviar comentarios", contactCopy: "Se abrirá tu aplicación de correo con la dirección de seguridad publicada. No incluyas códigos privados ni información sensible.", name: "Tu nombre (opcional)", message: "Comentario o sugerencia", send: "Abrir correo", close: "Cerrar", previous: "Reseñas anteriores", next: "Reseñas siguientes", language: "Idioma", theme: "Tema", mail: "Correo de seguridad", security: "Security.txt", shareReview: "Compartir reseña", reviewDialogCopy: "Deja una reseña breve sobre Echora. Será pública después de la comprobación de seguridad.", rating: "Valoración", reviewText: "Tu reseña", reviewLimit: "Hasta 50 palabras", publishReview: "Publicar reseña", reviewWords: "palabras", reviewRange: "La reseña debe tener entre 1 y 50 palabras.", captcha: "Completa la verificación humana.", captchaLoad: "No se pudo cargar la verificación humana." },
+    ja: { contact: "連絡先", feedback: "ご意見・ご提案", reviews: "公開レビュー", reviewTitle: "Echoraへの声", reviewIntro: "共有を選んだ訪問者による、星付きの短いレビューです。", socialIntro: "ここには公開済みの連絡先だけを表示します。公式アカウントができたらソーシャルリンクを追加します。", noReviews: "公開レビューはまだありません。", email: "セキュリティ連絡先へメール", social: "連絡先", contactTitle: "フィードバックを送る", contactCopy: "公開されているセキュリティ連絡先を使ってメールアプリを開きます。秘密のアクセスコードや機密情報は書かないでください。", name: "名前（任意）", message: "ご意見・ご提案", send: "メールを開く", close: "閉じる", previous: "前のレビュー", next: "次のレビュー", language: "言語", theme: "テーマ", mail: "セキュリティへメール", security: "Security.txt", shareReview: "レビューを共有", reviewDialogCopy: "Echoraについて短いレビューを残してください。安全確認後、公開されます。", rating: "評価", reviewText: "レビュー", reviewLimit: "50語以内", publishReview: "レビューを公開", reviewWords: "語", reviewRange: "レビューは1〜50語で入力してください。", captcha: "人間確認を完了してください。", captchaLoad: "人間確認を読み込めませんでした。" },
+    zh: { contact: "联系", feedback: "反馈与建议", reviews: "公开评价", reviewTitle: "大家如何评价 Echora", reviewIntro: "来自愿意分享的访客的简短星级评价。", socialIntro: "这里只显示已公布的联系渠道。官方账号建立后会添加社交链接。", noReviews: "目前还没有公开评价。", email: "发送邮件至安全联系人", social: "联系渠道", contactTitle: "发送反馈", contactCopy: "这会使用已公布的安全邮箱打开邮件应用。请勿包含私人访问码或敏感个人信息。", name: "姓名（可选）", message: "反馈或建议", send: "打开邮件", close: "关闭", previous: "上一组评价", next: "下一组评价", language: "语言", theme: "主题", mail: "发送安全邮件", security: "Security.txt", shareReview: "分享评价", reviewDialogCopy: "留下关于 Echora 的简短评价。通过安全检查后会公开显示。", rating: "评分", reviewText: "你的评价", reviewLimit: "最多50个词", publishReview: "发布评价", reviewWords: "词", reviewRange: "评价请保持在1至50个词之间。", captcha: "请完成真人验证。", captchaLoad: "无法加载真人验证。" }
   };
   const locales = ["en", "fr", "es", "ja", "zh"];
   const labels = { en: "EN", fr: "FR", es: "ES", ja: "JA", zh: "中文" };
@@ -35,7 +35,7 @@
     right: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>'
   }[name]);
 
-  footer.insertAdjacentHTML("beforebegin", `<section class="footer-engagement" aria-labelledby="footer-review-title"><div class="footer-engagement-shell"><div class="footer-engagement-intro"><span class="footer-section-kicker" data-footer-local="reviews">${text("reviews")}</span><h2 id="footer-review-title" data-footer-local="reviewIntro">${text("reviewIntro")}</h2><p data-footer-local="noReviews">${text("noReviews")}</p></div><div class="footer-engagement-actions"><button class="footer-engagement-cta" type="button" data-footer-open="review"><span>★</span><span data-footer-local="reviews">${text("reviews")}</span></button><button class="footer-engagement-cta" type="button" data-footer-open="contact"><span>${icon("contact")}</span><span data-footer-local="feedback">${text("feedback")}</span></button></div><div class="footer-review-window"><div class="footer-review-track" data-review-track></div><p class="footer-review-empty" data-review-empty>${text("noReviews")}</p></div><div class="footer-review-controls"><button class="footer-review-button" type="button" data-review-prev aria-label="${text("previous")}" disabled>${icon("left")}</button><button class="footer-review-button" type="button" data-review-next aria-label="${text("next")}" disabled>${icon("right")}</button></div><div class="footer-connect"><span class="footer-section-kicker" data-footer-local="social">${text("social")}</span><p data-footer-local="socialIntro">${text("socialIntro")}</p><div class="footer-socials"><a class="footer-social-link" href="mailto:security@askaechora.vercel.app" aria-label="${text("mail")}" title="${text("mail")}">${icon("mail")}</a><a class="footer-social-link" href="/.well-known/security.txt" aria-label="${text("security")}" title="${text("security")}">${icon("shield")}</a></div></div></div></section>`);
+  footer.insertAdjacentHTML("beforebegin", `<section class="footer-engagement" aria-labelledby="footer-review-title"><div class="footer-engagement-shell"><div class="footer-engagement-intro"><span class="footer-section-kicker" data-footer-local="reviews">${text("reviews")}</span><h2 id="footer-review-title" data-footer-local="reviewTitle">${text("reviewTitle")}</h2><p data-footer-local="reviewIntro">${text("reviewIntro")}</p></div><div class="footer-review-window"><div class="footer-review-track" data-review-track></div><p class="footer-review-empty" data-review-empty>${text("noReviews")}</p></div><div class="footer-review-controls"><button class="footer-review-button" type="button" data-review-prev aria-label="${text("previous")}" disabled>${icon("left")}</button><button class="footer-review-button" type="button" data-review-next aria-label="${text("next")}" disabled>${icon("right")}</button></div><div class="footer-engagement-actions"><button class="footer-engagement-cta" type="button" data-footer-open="review"><span>${icon("contact")}</span><span data-footer-local="shareReview">${text("shareReview")}</span>${icon("right")}</button><a class="footer-engagement-cta footer-feedback-link" href="mailto:security@askaechora.vercel.app?subject=Echora%20feedback%20and%20suggestions"><span>${icon("mail")}</span><span data-footer-local="feedback">${text("feedback")}</span></a></div><div class="footer-connect"><span class="footer-section-kicker" data-footer-local="social">${text("social")}</span><p data-footer-local="socialIntro">${text("socialIntro")}</p><div class="footer-socials"><a class="footer-social-link" href="mailto:security@askaechora.vercel.app" aria-label="${text("mail")}" title="${text("mail")}">${icon("mail")}</a><a class="footer-social-link" href="/.well-known/security.txt" aria-label="${text("security")}" title="${text("security")}">${icon("shield")}</a></div></div></div></section>`);
 
   footer.innerHTML = `<div class="footer-shell">
     <div class="footer-identity">
@@ -57,18 +57,22 @@
   dialog.className = "footer-dialog";
   dialog.innerHTML = `<div class="footer-dialog-card"><div class="footer-dialog-header"><div><h2>${text("contactTitle")}</h2><p>${text("contactCopy")}</p></div><button class="footer-dialog-close" type="button" data-footer-close aria-label="${text("close")}">×</button></div><form class="footer-feedback-form" id="footer-feedback-form"><label>${text("name")}<input name="name" maxlength="80" autocomplete="name"></label><label>${text("message")}<textarea name="message" maxlength="1000" required></textarea></label><div class="footer-feedback-actions"><button class="footer-dialog-close" type="button" data-footer-close>${text("close")}</button><button class="footer-feedback-submit" type="submit">${text("send")}</button></div></form></div>`;
   document.body.append(dialog);
-  const reviewDialog = document.createElement("dialog");
-  reviewDialog.className = "footer-dialog footer-review-dialog";
-  reviewDialog.innerHTML = `<div class="footer-dialog-card"><div class="footer-dialog-header"><div><h2>${text("reviews")}</h2><p>${text("reviewIntro")}</p></div><button class="footer-dialog-close" type="button" data-review-close aria-label="${text("close")}">×</button></div><form class="footer-feedback-form" id="footer-review-form"><label>${text("name")}<input name="displayName" maxlength="80" autocomplete="nickname"></label><label>Rating<select name="stars" required><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select></label><label>${text("message")}<textarea name="content" maxlength="2000" required placeholder="Maximum 50 words"></textarea></label><div class="footer-review-turnstile" data-review-turnstile hidden></div><p class="footer-review-status" data-review-status role="status" aria-live="polite"></p><div class="footer-feedback-actions"><button class="footer-dialog-close" type="button" data-review-close>${text("close")}</button><button class="footer-feedback-submit" type="submit">${text("send")}</button></div></form></div>`;
-  document.body.append(reviewDialog);
   let lastTrigger = null;
   document.querySelectorAll("[data-footer-open='contact']").forEach((button) => button.addEventListener("click", () => { lastTrigger = button; dialog.showModal(); dialog.querySelector("textarea").focus(); }));
-  document.querySelectorAll("[data-footer-open='review']").forEach((button) => button.addEventListener("click", () => { lastTrigger = button; reviewDialog.showModal(); reviewDialog.querySelector("textarea").focus(); prepareReviewTurnstile(); }));
   dialog.querySelectorAll("[data-footer-close]").forEach((button) => button.addEventListener("click", () => dialog.close()));
   dialog.addEventListener("close", () => lastTrigger && lastTrigger.focus());
+  dialog.querySelector("form").addEventListener("submit", (event) => { event.preventDefault(); const data = new FormData(event.currentTarget); const subject = encodeURIComponent("Echora feedback and suggestion"); const body = encodeURIComponent(`Name: ${data.get("name") || "Not provided"}\n\n${data.get("message")}`); window.location.href = `mailto:security@askaechora.vercel.app?subject=${subject}&body=${body}`; dialog.close(); });
+
+  const reviewDialog = document.createElement("dialog");
+  reviewDialog.className = "footer-dialog footer-review-dialog";
+  reviewDialog.innerHTML = `<div class="footer-dialog-card"><div class="footer-dialog-header"><div><h2 data-review-local="shareReview">${text("shareReview")}</h2><p data-review-local="reviewDialogCopy">${text("reviewDialogCopy")}</p></div><button class="footer-dialog-close" type="button" data-review-close aria-label="${text("close")}">×</button></div><form class="footer-feedback-form" id="footer-review-form"><label><span data-review-local="rating">${text("rating")}</span><select name="stars" required aria-label="${text("rating")}"><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select></label><label><span data-review-local="reviewText">${text("reviewText")}</span><textarea name="content" maxlength="600" required placeholder="${text("reviewLimit")}"></textarea></label><p class="footer-review-word-count" data-review-word-count>0 / 50 ${text("reviewWords")}</p><div class="footer-review-turnstile" data-review-turnstile hidden></div><p class="footer-review-status" data-review-status role="status" aria-live="polite"></p><div class="footer-feedback-actions"><button class="footer-dialog-close" type="button" data-review-close>${text("close")}</button><button class="footer-feedback-submit" type="submit" data-review-local="publishReview">${text("publishReview")}</button></div></form></div>`;
+  document.body.append(reviewDialog);
+  document.querySelectorAll("[data-footer-open='review']").forEach((button) => button.addEventListener("click", () => { lastTrigger = button; reviewDialog.showModal(); reviewDialog.querySelector("textarea").focus(); prepareReviewTurnstile(); }));
   reviewDialog.querySelectorAll("[data-review-close]").forEach((button) => button.addEventListener("click", () => reviewDialog.close()));
   reviewDialog.addEventListener("close", () => lastTrigger && lastTrigger.focus());
-  dialog.querySelector("form").addEventListener("submit", (event) => { event.preventDefault(); const data = new FormData(event.currentTarget); const subject = encodeURIComponent("Echora feedback and suggestion"); const body = encodeURIComponent(`Name: ${data.get("name") || "Not provided"}\n\n${data.get("message")}`); window.location.href = `mailto:security@askaechora.vercel.app?subject=${subject}&body=${body}`; dialog.close(); });
+  const reviewText = reviewDialog.querySelector("textarea");
+  const reviewWordCount = reviewDialog.querySelector("[data-review-word-count]");
+  reviewText.addEventListener("input", () => { const count = reviewText.value.trim() ? reviewText.value.trim().split(/\s+/u).length : 0; reviewWordCount.textContent = `${count} / 50 ${text("reviewWords")}`; reviewWordCount.dataset.state = count > 50 ? "error" : ""; });
   let reviewCaptchaToken = null;
   let reviewCaptchaWidget = null;
   let reviewTurnstilePromise = null;
@@ -76,32 +80,32 @@
     const container = reviewDialog.querySelector("[data-review-turnstile]");
     if (!apiConfig.turnstileSiteKey || reviewCaptchaWidget !== null) return;
     try {
-      if (window.turnstile) {
-        reviewCaptchaWidget = window.turnstile.render(container, { sitekey: apiConfig.turnstileSiteKey, action: "submit-review", callback: (token) => { reviewCaptchaToken = token; } });
-        container.hidden = false;
-        return;
+      if (!window.turnstile) {
+        reviewTurnstilePromise ||= new Promise((resolve, reject) => { const script = document.createElement("script"); script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; script.async = true; script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error("Turnstile unavailable")); script.onerror = reject; document.head.append(script); });
+        await reviewTurnstilePromise;
       }
-      reviewTurnstilePromise ||= new Promise((resolve, reject) => { const script = document.createElement("script"); script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; script.async = true; script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error("Turnstile unavailable")); script.onerror = reject; document.head.append(script); });
-      const turnstile = await reviewTurnstilePromise;
       container.hidden = false;
-      reviewCaptchaWidget = turnstile.render(container, { sitekey: apiConfig.turnstileSiteKey, action: "submit-review", callback: (token) => { reviewCaptchaToken = token; } });
-    } catch { reviewDialog.querySelector("[data-review-status]").textContent = "Human verification could not load."; }
+      reviewCaptchaWidget = window.turnstile.render(container, { sitekey: apiConfig.turnstileSiteKey, action: "submit-review", callback: (token) => { reviewCaptchaToken = token; } });
+    } catch { reviewDialog.querySelector("[data-review-status]").textContent = text("captchaLoad"); }
   }
   reviewDialog.querySelector("form").addEventListener("submit", async (event) => {
     event.preventDefault();
     const status = reviewDialog.querySelector("[data-review-status]");
     const data = new FormData(event.currentTarget);
-    if (!reviewCaptchaToken) { status.textContent = "Complete the human verification check first."; return; }
+    const content = String(data.get("content") || "").trim();
+    const wordCount = content ? content.split(/\s+/u).length : 0;
+    if (wordCount < 1 || wordCount > 50) { status.textContent = text("reviewRange"); return; }
+    if (!reviewCaptchaToken) { status.textContent = text("captcha"); return; }
     try {
-      const response = await fetch(`${apiConfig.supabaseUrl}/functions/v1/echora-api`, { method: "POST", headers: { "Content-Type": "application/json", apikey: apiConfig.supabaseAnonKey }, body: JSON.stringify({ action: "submit-review", visitorToken: getReviewVisitorToken(), displayName: data.get("displayName"), content: data.get("content"), stars: Number(data.get("stars")), captchaToken: reviewCaptchaToken }) });
+      const response = await fetch(`${apiConfig.supabaseUrl}/functions/v1/echora-api`, { method: "POST", headers: { "Content-Type": "application/json", apikey: apiConfig.supabaseAnonKey }, body: JSON.stringify({ action: "submit-review", visitorToken: getReviewVisitorToken(), content, stars: Number(data.get("stars")), captchaToken: reviewCaptchaToken }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "The review could not be published.");
       status.textContent = result.message || "Your review was published.";
       event.currentTarget.reset();
-      renderReviews([]);
-      await loadPublishedReviews();
+      reviewWordCount.textContent = `0 / 50 ${text("reviewWords")}`;
       reviewCaptchaToken = null;
       if (reviewCaptchaWidget !== null && window.turnstile) window.turnstile.reset(reviewCaptchaWidget);
+      await loadPublishedReviews();
     } catch (error) { status.textContent = error.message; }
   });
 
@@ -117,7 +121,13 @@
     if (previousButton) previousButton.setAttribute("aria-label", text("previous"));
     if (nextButton) nextButton.setAttribute("aria-label", text("next"));
   }
-  document.addEventListener("echora:languagechange", updateLocalCopy);
+  document.addEventListener("echora:languagechange", () => {
+    updateLocalCopy();
+    reviewDialog.querySelectorAll("[data-review-local]").forEach((element) => { element.textContent = text(element.dataset.reviewLocal); });
+    reviewDialog.querySelector("textarea").placeholder = text("reviewLimit");
+    reviewDialog.querySelector("[data-review-word-count]").textContent = `0 / 50 ${text("reviewWords")}`;
+    reviewDialog.querySelector("select").setAttribute("aria-label", text("rating"));
+  });
   if (window.EchoraI18n) window.EchoraI18n.setLanguage(locale(), false);
 
   if (!document.querySelector("#agreement-dialog")) {
@@ -140,11 +150,21 @@
   }
   engagement.querySelector("[data-review-prev]").addEventListener("click", () => moveReviews(-1));
   engagement.querySelector("[data-review-next]").addEventListener("click", () => moveReviews(1));
+  function reviewAge(value) {
+    const date = Date.parse(value || "");
+    if (Number.isNaN(date)) return "Recently";
+    const days = Math.max(0, Math.floor((Date.now() - date) / 86400000));
+    if (days === 0) return "Today";
+    if (days === 1) return "1 day ago";
+    if (days < 7) return `${days} days ago`;
+    const weeks = Math.floor(days / 7);
+    return weeks === 1 ? "1 week ago" : `${weeks} weeks ago`;
+  }
   function renderReviews(reviews) {
     const track = engagement.querySelector("[data-review-track]"); const empty = engagement.querySelector("[data-review-empty]");
     track.innerHTML = "";
-    const clean = (reviews || []).filter((review) => typeof review.text === "string" && review.text.trim()).map((review) => ({ text: review.text.trim().split(/\s+/).slice(0, 50).join(" "), stars: Math.min(5, Math.max(1, Number(review.stars) || 5)) }));
-    clean.forEach((review) => { const card = document.createElement("article"); card.className = "footer-review-card"; card.innerHTML = `<div class="footer-review-stars" aria-label="${review.stars} out of 5 stars">${"★".repeat(review.stars)}${"☆".repeat(5 - review.stars)}</div><p></p>`; card.querySelector("p").textContent = review.text; track.append(card); });
+    const clean = (reviews || []).filter((review) => typeof review.content === "string" && review.content.trim()).map((review) => ({ text: review.content.trim().split(/\s+/).slice(0, 50).join(" "), stars: Math.min(5, Math.max(1, Number(review.stars) || 5)), name: typeof review.display_name === "string" && review.display_name.trim() ? review.display_name.trim() : "Anonymous", age: reviewAge(review.published_at) }));
+    clean.forEach((review) => { const card = document.createElement("article"); card.className = "footer-review-card"; card.innerHTML = `<div class="footer-review-card-head"><div class="footer-review-avatar" aria-hidden="true">${icon("about")}</div><div class="footer-review-author"><strong></strong><small></small></div><div class="footer-review-stars" aria-label="${review.stars} out of 5 stars">${"★".repeat(review.stars)}${"☆".repeat(5 - review.stars)}</div></div><div class="footer-review-quote" aria-hidden="true">“</div><p></p>`; card.querySelector("strong").textContent = review.name; card.querySelector("small").textContent = review.age; card.querySelector("p").textContent = review.text; track.append(card); });
     reviewCount = clean.length; reviewIndex = 0; track.style.transform = "translateX(0)"; empty.hidden = clean.length > 0; moveReviews(0);
   }
 
@@ -172,7 +192,7 @@
       const result = await response.json();
       if (Array.isArray(result.reviews)) renderReviews(result.reviews);
     } catch {
-      // The honest empty state remains visible when the review service is unavailable.
+      // The honest empty state remains visible when the review API is unavailable.
     }
   }
 

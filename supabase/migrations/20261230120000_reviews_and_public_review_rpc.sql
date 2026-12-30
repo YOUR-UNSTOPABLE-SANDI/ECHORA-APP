@@ -1,7 +1,7 @@
 begin;
 
--- Reviews are submitted as pending and are never public until an operator
--- explicitly changes status to published.
+-- Reviews are short public posts. The API publishes them immediately after
+-- validation and Cloudflare Turnstile verification.
 create table if not exists public.reviews (
   id uuid primary key default gen_random_uuid(),
   visitor_token_hash text not null check (visitor_token_hash ~ '^[a-f0-9]{64}$'),

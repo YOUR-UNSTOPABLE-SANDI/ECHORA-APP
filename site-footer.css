@@ -134,3 +134,19 @@
   mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 100%);
 }
+
+/* Keep the public review treatment after the base footer rules. */
+.footer-review-card { min-height: 12rem; padding: clamp(1rem, 2vw, 1.35rem); background: linear-gradient(145deg, rgba(56, 26, 39, .72), rgba(27, 11, 20, .48)); box-shadow: inset 0 1px rgba(247, 228, 233, .08), 0 .9rem 2rem rgba(10, 3, 8, .16); }
+.footer-review-card-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .65rem; align-items: center; }
+.footer-review-avatar { display: grid; width: 2.35rem; height: 2.35rem; place-items: center; border: 1px solid rgba(231, 169, 186, .34); border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(247, 228, 233, .82), rgba(199, 124, 146, .38) 42%, rgba(56, 26, 39, .8)); color: #381a27; }
+.footer-review-avatar svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
+.footer-review-author { display: grid; min-width: 0; gap: .15rem; }
+.footer-review-author strong { overflow: hidden; color: #fff5f7; font-size: .86rem; text-overflow: ellipsis; white-space: nowrap; }
+.footer-review-author small { color: rgba(247, 228, 233, .58); font-size: .72rem; }
+.footer-review-stars { white-space: nowrap; font-size: .78rem; letter-spacing: .1em; }
+.footer-review-quote { margin-top: .75rem; color: #e7a9ba; font: 500 2.4rem/.6 "Playfair Display", Georgia, serif; }
+.footer-review-card p { margin: .35rem 0 0; color: rgba(247, 228, 233, .9); font-size: .9rem; line-height: 1.55; }
+.footer-engagement-actions { justify-content: center; }
+.footer-feedback-link { text-decoration: none; }
+.footer-review-word-count { margin: -.3rem 0 0 !important; color: rgba(247, 228, 233, .58) !important; font-size: .75rem !important; font-variant-numeric: tabular-nums; }
+.footer-review-word-count[data-state="error"] { color: #ffb5c7 !important; }
