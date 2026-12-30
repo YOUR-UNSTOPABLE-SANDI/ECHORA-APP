@@ -30,14 +30,19 @@
 
 html {
   min-width: 320px;
+  max-width: 100%;
+  overflow-x: clip;
+  touch-action: manipulation;
   scroll-behavior: smooth;
   scroll-padding-top: 1.5rem;
 }
 
 body {
   min-width: 320px;
+  max-width: 100%;
   margin: 0;
   overflow-x: clip;
+  touch-action: manipulation;
   color: var(--ink);
   background: var(--plum);
   font-size: 1rem;
@@ -2650,7 +2655,7 @@ html[data-theme="dark"] .save-warning-banner svg {
 
   .hero-stage {
     min-height: 100svh;
-    background: #381A27;
+    background: transparent;
   }
 
   .hero-art {
@@ -2956,7 +2961,7 @@ html[data-theme="dark"] {
 }
 
 html[data-theme="dark"] .hero-stage {
-  background: #24131C;
+  background: transparent;
 }
 
 html[data-theme="dark"] .intro-copy {
@@ -2991,13 +2996,13 @@ html[data-theme="dark"] .language-status {
 }
 
 html[data-theme="dark"] .hero-art {
-  filter: brightness(0.72) saturate(0.8);
+  filter: brightness(0.92) saturate(1.02) contrast(0.98);
 }
 
 html[data-theme="dark"] .hero-shade {
   background:
-    linear-gradient(90deg, rgba(26, 13, 21, 0.82) 0%, rgba(38, 18, 30, 0.58) 48%, rgba(30, 15, 25, 0.34) 100%),
-    linear-gradient(180deg, rgba(20, 10, 17, 0.4) 0%, transparent 35%, rgba(20, 10, 17, 0.72) 100%);
+    linear-gradient(90deg, rgba(26, 13, 21, 0.56) 0%, rgba(38, 18, 30, 0.34) 48%, rgba(30, 15, 25, 0.14) 100%),
+    linear-gradient(180deg, rgba(20, 10, 17, 0.28) 0%, transparent 35%, rgba(20, 10, 17, 0.44) 100%);
 }
 
 html[data-theme="dark"] .panel {
@@ -4048,11 +4053,12 @@ html[data-theme="dark"] .menu-footer {
 /* Entry Agreement Gate & Policy Reader Dialogs */
 .agreement-dialog,
 .policy-dialog {
-  width: min(42rem, calc(100vw - 1.5rem));
-  max-width: none;
+  width: min(42rem, calc(100% - 1.5rem));
+  max-width: calc(100% - 1.5rem);
   max-height: min(92svh, 52rem);
+  margin: auto;
   padding: 0;
-  overflow: visible;
+  overflow: hidden;
   border: 0;
   background: transparent;
   color: #F7E4E9;
@@ -4424,7 +4430,8 @@ html[data-theme="dark"] .menu-footer {
 }
 
 .content-section {
-  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
   isolation: isolate;
   padding-block: clamp(4rem, 8vw, 7rem);
 }
@@ -4443,7 +4450,7 @@ html[data-theme="dark"] .menu-footer {
 .journey-card {
   min-height: 7.5rem;
   height: auto;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .journey-copy p,
@@ -4519,6 +4526,14 @@ html[data-theme="dark"] .menu-footer {
 }
 
 /* Keep the artwork visible beneath dark-mode surfaces. */
+html[data-theme="dark"] .hero-stage,
+html[data-theme="dark"] .content-section,
+html[data-theme="dark"] .how-section,
+html[data-theme="dark"] .ethos-section,
+html[data-theme="dark"] .guide-section {
+  background: transparent;
+}
+
 html[data-theme="dark"] .site-backdrop::after {
   background:
     linear-gradient(180deg, rgba(34, 13, 24, .16) 0%, transparent 32%, rgba(27, 11, 20, .34) 100%),
