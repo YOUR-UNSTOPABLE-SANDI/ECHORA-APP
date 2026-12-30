@@ -5,6 +5,8 @@
   const i18n = window.EchoraI18n;
   const translate = i18n.t;
   const postForm = document.querySelector("#post-form");
+  const postSubmitButton = document.querySelector("#post-submit");
+  const postHoldWrap = postSubmitButton ? postSubmitButton.closest(".hold-submit-wrap") : null;
   const postContent = document.querySelector("#post-content");
   const postCount = document.querySelector("#post-count");
   const postWritingHint = document.querySelector("#post-writing-hint");
@@ -480,11 +482,112 @@
     document.addEventListener("echora:languagechange", updateSetupNotice);
   }
 
+  let holdSubmitArmed = false;
+  let holdFrameId = null;
+  let holdStartTime = 0;
+  let holdCompleted = false;
+  const HOLD_DURATION_MS = 3000;
+
+  function setHoldProgress(progress) {
+    if (!postHoldWrap) {
+      return;
+    }
+    const clamped = Math.max(0, Math.min(1, progress));
+    postHoldWrap.style.setProperty("--hold-progress", clamped.toFixed(4));
+  }
+
+  function cancelHold(showHint) {
+    if (holdFrameId !== null) {
+      window.cancelAnimationFrame(holdFrameId);
+      holdFrameId = null;
+    }
+    if (postHoldWrap) {
+      postHoldWrap.classList.remove("is-holding");
+    }
+    setHoldProgress(0);
+    if (showHint && !holdCompleted) {
+      setStatus(postStatus, "status.holdLonger");
+    }
+  }
+
+  function startHold(event) {
+    if (!postSubmitButton || postSubmitButton.disabled || holdFrameId !== null) {
+      return;
+    }
+    if (event.type === "pointerdown" && event.button !== 0 && event.pointerType === "mouse") {
+      return;
+    }
+    if (!postForm.reportValidity()) {
+      return;
+    }
+
+    setStatus(postStatus, "");
+    holdCompleted = false;
+    holdStartTime = performance.now();
+    if (postHoldWrap) {
+      postHoldWrap.classList.add("is-holding");
+    }
+
+    if (event.pointerId !== undefined && typeof postSubmitButton.setPointerCapture === "function") {
+      try {
+        postSubmitButton.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore capture failure on synthetic/non-pointer events.
+      }
+    }
+
+    const tick = (now) => {
+      const elapsed = now - holdStartTime;
+      const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
+      setHoldProgress(progress);
+
+      if (progress >= 1) {
+        holdFrameId = null;
+        holdCompleted = true;
+        if (postHoldWrap) {
+          postHoldWrap.classList.remove("is-holding");
+        }
+        holdSubmitArmed = true;
+        postForm.requestSubmit();
+        return;
+      }
+
+      holdFrameId = window.requestAnimationFrame(tick);
+    };
+
+    holdFrameId = window.requestAnimationFrame(tick);
+  }
+
+  if (postSubmitButton) {
+    postSubmitButton.addEventListener("pointerdown", startHold);
+    postSubmitButton.addEventListener("pointerup", () => cancelHold(true));
+    postSubmitButton.addEventListener("pointercancel", () => cancelHold(false));
+    postSubmitButton.addEventListener("lostpointercapture", () => cancelHold(false));
+    postSubmitButton.addEventListener("contextmenu", (event) => event.preventDefault());
+    postSubmitButton.addEventListener("keydown", (event) => {
+      if ((event.key === " " || event.key === "Enter") && !event.repeat) {
+        event.preventDefault();
+        startHold(event);
+      }
+    });
+    postSubmitButton.addEventListener("keyup", (event) => {
+      if (event.key === " " || event.key === "Enter") {
+        cancelHold(true);
+      }
+    });
+  }
+
   postForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (!holdSubmitArmed) {
+      setStatus(postStatus, "status.holdLonger");
+      return;
+    }
+    holdSubmitArmed = false;
+    setHoldProgress(0);
     setStatus(postStatus, "");
     postResult.hidden = true;
-    const button = postForm.querySelector('button[type="submit"]');
+    const button = postSubmitButton;
     setBusy(button, true, "busy.post");
     let captchaChallengeReturned = false;
     let requestSubmitted = false;

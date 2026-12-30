@@ -311,7 +311,19 @@
                 <div id="post-turnstile" class="turnstile-widget" hidden></div>
                 <div class="form-footer">
                   <span id="post-count" class="character-count">0 / 2000</span>
-                  <button class="button button-primary" type="submit"><span data-i18n="compose.submit">Leave your thought</span> <span aria-hidden="true">→</span></button>
+                  <div class="hold-submit-wrap">
+                    <button id="post-submit" class="button button-primary hold-submit-btn" type="button" aria-describedby="post-hold-hint">
+                      <span class="hold-liquid-fill" aria-hidden="true"></span>
+                      <span class="hold-btn-content">
+                        <span data-i18n="compose.submit">Leave your thought</span>
+                        <span aria-hidden="true">→</span>
+                      </span>
+                    </button>
+                    <div class="hold-track-bar" aria-hidden="true">
+                      <span class="hold-track-fill"></span>
+                    </div>
+                    <span id="post-hold-hint" class="hold-hint" data-i18n="compose.holdHint">Hold for 3s to send</span>
+                  </div>
                 </div>
               </form>
               <div class="code-mock-card" aria-label="Example access code format">
