@@ -15,6 +15,7 @@ Echora is a small anonymous posting and response app. Visitors can leave a thoug
 - Project-wide safety caps per 10 minutes are 60 posts, 180 responses, 600 thought lookups, and 300 retrievals. Reaching a global cap temporarily limits all visitors for that action.
 - Cloudflare Turnstile is requested only after repeated writes (from the 3rd post per 10 minutes or 5th response per hour); hard per-token limits still apply. The Edge Function validates each single-use token and checks its action and hostname.
 - The Edge Function enforces a 16 KiB request-body limit, validates UTF-8 JSON, normalizes text to NFC, enforces Unicode character limits, and rejects unsupported control characters. User text is rendered with DOM `textContent` rather than interpreted as HTML.
+- Public reviews behave like thoughts: a successful Cloudflare Turnstile-protected submission is published immediately. Review text is limited to 50 words, ratings to 1–5 stars, and review submissions have their own rate limits. The status field remains available for future takedowns.
 
 This is an initial implementation, not a complete production launch. Per-token limits and challenge thresholds can be bypassed by clearing browser storage or changing browsers; global caps provide a shared service safety ceiling, not per-person enforcement. Abuse reporting, moderation, and production review still need to be added before public launch. Anonymous posting also does not guarantee that hosting or infrastructure providers process no technical metadata.
 
@@ -55,6 +56,24 @@ This is an initial implementation, not a complete production launch. Per-token l
 
    The function is public for anonymous visitors (`verify_jwt = false`); its database tables remain inaccessible directly due to RLS and revoked table privileges. Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. Never put the service-role key in the frontend.
 
+9. Verify the review backend after applying the final migrations and redeploying the function:
+
+   ```powershell
+   npx supabase db push --remote
+   npx supabase functions deploy echora-api
+   ```
+
+   New reviews publish immediately after Turnstile verification. If a published review later needs to be removed, use the Supabase SQL Editor:
+
+   ```sql
+   update public.reviews
+   set status = 'published',
+       published_at = coalesce(published_at, now()),
+       moderated_at = now(),
+       moderation_note = null
+   where id = 'REVIEW_UUID';
+   ```
+
 8. Serve the repository root with a local static web server (for example, VS Code Live Server) and open the resulting local URL. Make sure its origin matches `APP_ORIGINS`.
 
 The site stays in setup mode until `config.js` contains valid Supabase settings. The URL and anon key are public client configuration; never put the service-role key in this file.
@@ -78,3 +97,5 @@ The site stays in setup mode until `config.js` contains valid Supabase settings.
 - [Safety Protocol](./SAFETY_PROTOCOL.md) — operator working procedure, not an implemented reporting or moderation feature.
 
 The current site has no in-product report button, moderation queue, or self-service deletion. Publishing these documents alone does not add those features or create a staffed response process.
+
+The contact form intentionally opens the published security email and does not store messages in Supabase. A stored support inbox, report queue, operator dashboard, or automated moderation system is not part of this migration and should be designed separately before adding it.

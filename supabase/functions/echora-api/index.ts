@@ -62,6 +62,8 @@ const rateLimitPolicies: Record<string, { maxRequests: number; windowSeconds: nu
   "next-post": { maxRequests: 30, windowSeconds: 3600 },
   "respond": { maxRequests: 10, windowSeconds: 3600, challengeAfter: 4 },
   "retrieve": { maxRequests: 10, windowSeconds: 600 },
+  "submit-review": { maxRequests: 2, windowSeconds: 3600 },
+  "list-reviews": { maxRequests: 60, windowSeconds: 600 },
 };
 
 const globalRateLimitPolicies: Record<string, { maxRequests: number; windowSeconds: number }> = {
@@ -69,6 +71,8 @@ const globalRateLimitPolicies: Record<string, { maxRequests: number; windowSecon
   "next-post": { maxRequests: 600, windowSeconds: 600 },
   "respond": { maxRequests: 180, windowSeconds: 600 },
   "retrieve": { maxRequests: 300, windowSeconds: 600 },
+  "submit-review": { maxRequests: 120, windowSeconds: 600 },
+  "list-reviews": { maxRequests: 1200, windowSeconds: 600 },
 };
 
 const allowedHostnames = allowedOrigins.flatMap((origin) => {
@@ -253,13 +257,25 @@ Deno.serve(async (request) => {
       return json({ error: "A valid visitor token is required." }, 400, headers);
     }
 
-    const isWriteAction = action === "create-post" || action === "respond";
+    const isWriteAction = action === "create-post" || action === "respond" || action === "submit-review";
     let captchaToken: string | null = null;
     if (isWriteAction && payload.captchaToken !== undefined && payload.captchaToken !== null) {
       if (typeof payload.captchaToken !== "string" || payload.captchaToken.length < 1 || payload.captchaToken.length > 2048) {
         return json({ error: "Invalid human verification token." }, 400, headers);
       }
       captchaToken = payload.captchaToken;
+    }
+
+    if (action === "submit-review" && captchaToken === null) {
+      if (!turnstileSecretKey) {
+        console.error("Turnstile secret is not configured for review submissions.");
+        return json({ error: "Human verification is temporarily unavailable." }, 503, headers);
+      }
+      return json(
+        { error: "Complete the human verification check before publishing your review.", captchaRequired: true },
+        428,
+        headers,
+      );
     }
 
     let captchaVerified = false;
@@ -408,6 +424,63 @@ Deno.serve(async (request) => {
       }
       if (error) throw error;
       return json({ ok: true }, 201, headers);
+    }
+
+    if (action === "submit-review") {
+      const content = normalizeUserText(payload.content, 2000);
+      const words = content ? content.split(/\s+/u).filter(Boolean) : [];
+      if (!content || words.length > 50) {
+        return json({ error: "A review must contain 1 to 50 words, with no control characters." }, 400, headers);
+      }
+
+      const rawDisplayName = payload.displayName === undefined || payload.displayName === null
+        ? ""
+        : payload.displayName;
+      const displayName = rawDisplayName === ""
+        ? null
+        : normalizeUserText(rawDisplayName, 80);
+      if (rawDisplayName !== "" && !displayName) {
+        return json({ error: "The display name is invalid." }, 400, headers);
+      }
+
+      const stars = typeof payload.stars === "number" ? payload.stars : Number.NaN;
+      if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+        return json({ error: "Choose a rating from 1 to 5 stars." }, 400, headers);
+      }
+
+      const { data, error } = await supabase
+        .from("reviews")
+        .insert({
+          visitor_token_hash: await hash(visitorToken),
+          display_name: displayName,
+          content,
+          stars,
+          status: "published",
+          published_at: new Date().toISOString(),
+        })
+        .select("id, status, created_at")
+        .single();
+
+      if (error) throw error;
+      return json({ review: data, message: "Your review was published." }, 201, headers);
+    }
+
+    if (action === "list-reviews") {
+      const requestedLimit = payload.limit === undefined ? 20 : payload.limit;
+      const requestedOffset = payload.offset === undefined ? 0 : payload.offset;
+      if (
+        !Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 50
+        || !Number.isInteger(requestedOffset) || requestedOffset < 0
+      ) {
+        return json({ error: "The review page parameters are invalid." }, 400, headers);
+      }
+
+      const { data, error } = await supabase.rpc("list_published_reviews", {
+        p_limit: requestedLimit,
+        p_offset: requestedOffset,
+      });
+      if (error) throw error;
+      return json({ reviews: data ?? [] }, 200, headers);
     }
 
     if (action === "retrieve") {

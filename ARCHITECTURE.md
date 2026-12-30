@@ -38,7 +38,7 @@ The static frontend and data API are separate deployments. Deploying files to Ve
 | [assets/echora-moonlit-cityscape.png](./assets/echora-moonlit-cityscape.png) | Homepage artwork. |
 | [supabase/functions/echora-api/index.ts](./supabase/functions/echora-api/index.ts) | The only application API; runs on Supabase Edge Functions (Deno). |
 | [supabase/config.toml](./supabase/config.toml) | Function configuration; `verify_jwt = false` because anonymous visitors use the app. |
-| [supabase/migrations/](./supabase/migrations/) | Ordered Postgres schema, security, rate-limit, and discovery-RPC migrations. |
+| [supabase/migrations/](./supabase/migrations/) | Ordered Postgres schema, security, rate-limit, discovery-RPC, and direct-publish review migrations. |
 | [README.md](./README.md) | Setup, deployment, and security notes. |
 | [googlecda6dbeb3b082206.html](./googlecda6dbeb3b082206.html) | Google Search Console ownership verification file; leave it deployed. |
 
@@ -78,6 +78,8 @@ The request includes the public `apikey` header and a JSON body. There is no bro
 | `next-post` | `visitorToken`, optional `excludedPostIds` | `200 { posts, post }`; `posts` contains up to five and `post` is the first item or `null` for compatibility. |
 | `respond` | `postId`, `content`, `visitorToken`; `captchaToken` only when challenged | `201 { ok: true }` |
 | `retrieve` | `accessCode`, `visitorToken` | `200 { post, responses }` |
+| `submit-review` | `content`, `stars`, `visitorToken`, optional `displayName`, `captchaToken` | `201 { review, message }`; published after Turnstile verification. |
+| `list-reviews` | `visitorToken`, optional `limit`, `offset` | `200 { reviews }`; published rows only. |
 
 Keep the action names, payload fields, response shapes, and status handling consistent across `app.js`, the Edge Function, and database RPCs. The function limits request bodies to 16 KiB, validates JSON/UTF-8, validates UUIDs and visitor-token shape, normalizes input, enforces character limits, and returns JSON errors. A challenge response uses HTTP `428` and `{ captchaRequired: true }`; the frontend then renders Turnstile and retries with its token.
 
@@ -98,6 +100,11 @@ Apply migrations in filename order:
    - The checked-in version does not create `pg_cron` or grant/revoke Supabase-managed cron privileges.
 4. `20261215111500_discovery_batches.sql`
    - Defines `next_available_posts(...)`, returning up to five random posts that are not authored by or already answered by the visitor and are not in the supplied exclusion list.
+5. `20261230120000_reviews_and_public_review_rpc.sql`
+   - Adds the `reviews` table and restricted `list_published_reviews(...)` RPC.
+   - Extends the atomic rate limiter for `submit-review` and `list-reviews` while preserving the existing function signature used by the API.
+6. `20261230123000_direct_publish_reviews.sql`
+   - Makes successful review submissions publish immediately; status fields remain available for future takedowns.
 
 The active Edge Function requires `public.consume_rate_limit_v2(text,text,integer,integer,integer,boolean)` and `public.next_available_posts(text,uuid[])`. A prior migration error or a migration that was not applied can leave the live database behind the local source; verify these functions in the target database rather than assuming migration state from Git.
 
@@ -111,9 +118,10 @@ Access codes are generated from 18 random bytes (36 hex characters); only a SHA-
 - The browser's anon/publishable key and Turnstile site key are public client configuration; keep the Turnstile secret server-side.
 - Current per-visitor caps: create 3 per 10 minutes; next-post 30 per hour; respond 10 per hour; retrieve 10 per 10 minutes.
 - Current project-wide caps: create 60, next-post 600, respond 180, retrieve 300 per 10 minutes.
-- Turnstile is requested after repeated writes (create-post challenge threshold 2; respond threshold 4); it is checked server-side for success, action, and hostname. The hard per-visitor caps still apply.
+- Turnstile is requested after repeated writes for thoughts/responses (create-post challenge threshold 2; respond threshold 4), and is required for every review submission. It is checked server-side for success, action, and hostname. The hard per-visitor caps still apply.
 - Rate limiting uses hashed browser tokens/action keys, not IP addresses. Global caps protect service capacity but can temporarily affect all visitors.
 - Expired rate-limit rows are pruned during API requests in bounded batches. Hourly `pg_cron` cleanup is optional; do not use `CASCADE` or broad privilege changes to make the optional schedule work.
+- Reviews publish immediately after the same Cloudflare Turnstile protection used for abuse control. Operators can still mark a published review as `rejected` later if a takedown is necessary.
 - User-generated text is inserted into DOM text nodes. Preserve this pattern.
 
 ## Configuration and deployment
@@ -130,6 +138,8 @@ Required function configuration:
 - Custom secret `APP_ORIGINS`.
 - Custom `TURNSTILE_SECRET_KEY` when the Turnstile site key is configured and challenges need to be verified.
 
+Review-specific limits are currently: two submissions per visitor token per hour with Turnstile required on each submission, sixty public review-list requests per visitor token per ten minutes, and project-wide caps of 120 submissions and 1,200 list requests per ten minutes.
+
 Set secrets in Supabase Dashboard → Edge Functions → Secrets or with the CLI. Updating a secret replaces its value; secret values cannot be read back from the digest shown in the dashboard. Preserve all needed origins when updating `APP_ORIGINS`. Deploy the function separately with the Supabase CLI after changing function source. Apply migrations separately in filename order.
 
 ## Debugging guide
@@ -140,6 +150,7 @@ Set secrets in Supabase Dashboard → Edge Functions → Secrets or with the CLI
 4. **Turnstile fails:** verify the site key matches the deployed hostname, the server secret is set, and that hostname's origin is in `APP_ORIGINS`. Never share the secret value.
 5. **VS Code red errors for `Deno` or `npm:` imports:** these are usually the built-in TypeScript server treating a Deno Edge Function as Node/browser TypeScript. Install/enable the Deno VS Code extension for `./supabase/functions`; editor diagnostics alone do not prove deployed runtime failure.
 6. **SQL migration fails at cron privileges:** use the current checked-in migration, which does not grant/revoke Supabase-managed cron privileges. Do not add `CASCADE`. Verify required RPCs after applying it; do not assume a failed SQL Editor run rolled back or committed every statement.
+7. **A submitted review is not visible:** check the Edge Function response, Turnstile verification, `APP_ORIGINS`, and the row's `status`. A successful submission should have `status = 'published'` and a `published_at` timestamp.
 
 ## Guardrails for future AI-assisted work
 
@@ -147,6 +158,7 @@ Set secrets in Supabase Dashboard → Edge Functions → Secrets or with the CLI
 - For visual/UI requests, keep changes frontend-only unless the user explicitly authorizes backend work.
 - Do not redesign database schemas, API routes, authentication, persistence, or security settings as a side effect of a UI task.
 - If an API change is explicitly requested, update and verify the frontend contract, Edge Function, SQL migration, and deployment instructions together.
+- Keep review takedowns operator-controlled. Never expose rejected rows through the public review RPC.
 - Never duplicate the shared response form, bypass the Edge Function from the browser, expose server secrets, or weaken RLS.
 - Keep the static HTML/CSS/JavaScript architecture unless the user explicitly asks for a framework migration.
 - Do not claim a deploy, migration, indexing event, or live backend test succeeded unless it was actually verified.

@@ -15,6 +15,7 @@
   const labels = { en: "EN", fr: "FR", es: "ES", ja: "JA", zh: "中文" };
   const locale = () => locales.includes(localStorage.getItem("echora.language")) ? localStorage.getItem("echora.language") : "en";
   const text = (key) => (copy[locale()] && copy[locale()][key]) || copy.en[key];
+  const apiConfig = window.ECHORA_CONFIG || {};
   const icon = (name) => ({
     mail: '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
     shield: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>',
@@ -34,7 +35,7 @@
     right: '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>'
   }[name]);
 
-  footer.insertAdjacentHTML("beforebegin", `<section class="footer-engagement" aria-labelledby="footer-review-title"><div class="footer-engagement-shell"><div class="footer-engagement-intro"><span class="footer-section-kicker" data-footer-local="reviews">${text("reviews")}</span><h2 id="footer-review-title" data-footer-local="reviewIntro">${text("reviewIntro")}</h2><p data-footer-local="noReviews">${text("noReviews")}</p></div><button class="footer-engagement-cta" type="button" data-footer-open="contact"><span>${icon("contact")}</span><span data-footer-local="feedback">${text("feedback")}</span></button><div class="footer-review-window"><div class="footer-review-track" data-review-track></div><p class="footer-review-empty" data-review-empty>${text("noReviews")}</p></div><div class="footer-review-controls"><button class="footer-review-button" type="button" data-review-prev aria-label="${text("previous")}" disabled>${icon("left")}</button><button class="footer-review-button" type="button" data-review-next aria-label="${text("next")}" disabled>${icon("right")}</button></div><div class="footer-connect"><span class="footer-section-kicker" data-footer-local="social">${text("social")}</span><p data-footer-local="socialIntro">${text("socialIntro")}</p><div class="footer-socials"><a class="footer-social-link" href="mailto:security@askaechora.vercel.app" aria-label="${text("mail")}" title="${text("mail")}">${icon("mail")}</a><a class="footer-social-link" href="/.well-known/security.txt" aria-label="${text("security")}" title="${text("security")}">${icon("shield")}</a></div></div></div></section>`);
+  footer.insertAdjacentHTML("beforebegin", `<section class="footer-engagement" aria-labelledby="footer-review-title"><div class="footer-engagement-shell"><div class="footer-engagement-intro"><span class="footer-section-kicker" data-footer-local="reviews">${text("reviews")}</span><h2 id="footer-review-title" data-footer-local="reviewIntro">${text("reviewIntro")}</h2><p data-footer-local="noReviews">${text("noReviews")}</p></div><div class="footer-engagement-actions"><button class="footer-engagement-cta" type="button" data-footer-open="review"><span>★</span><span data-footer-local="reviews">${text("reviews")}</span></button><button class="footer-engagement-cta" type="button" data-footer-open="contact"><span>${icon("contact")}</span><span data-footer-local="feedback">${text("feedback")}</span></button></div><div class="footer-review-window"><div class="footer-review-track" data-review-track></div><p class="footer-review-empty" data-review-empty>${text("noReviews")}</p></div><div class="footer-review-controls"><button class="footer-review-button" type="button" data-review-prev aria-label="${text("previous")}" disabled>${icon("left")}</button><button class="footer-review-button" type="button" data-review-next aria-label="${text("next")}" disabled>${icon("right")}</button></div><div class="footer-connect"><span class="footer-section-kicker" data-footer-local="social">${text("social")}</span><p data-footer-local="socialIntro">${text("socialIntro")}</p><div class="footer-socials"><a class="footer-social-link" href="mailto:security@askaechora.vercel.app" aria-label="${text("mail")}" title="${text("mail")}">${icon("mail")}</a><a class="footer-social-link" href="/.well-known/security.txt" aria-label="${text("security")}" title="${text("security")}">${icon("shield")}</a></div></div></div></section>`);
 
   footer.innerHTML = `<div class="footer-shell">
     <div class="footer-identity">
@@ -56,11 +57,53 @@
   dialog.className = "footer-dialog";
   dialog.innerHTML = `<div class="footer-dialog-card"><div class="footer-dialog-header"><div><h2>${text("contactTitle")}</h2><p>${text("contactCopy")}</p></div><button class="footer-dialog-close" type="button" data-footer-close aria-label="${text("close")}">×</button></div><form class="footer-feedback-form" id="footer-feedback-form"><label>${text("name")}<input name="name" maxlength="80" autocomplete="name"></label><label>${text("message")}<textarea name="message" maxlength="1000" required></textarea></label><div class="footer-feedback-actions"><button class="footer-dialog-close" type="button" data-footer-close>${text("close")}</button><button class="footer-feedback-submit" type="submit">${text("send")}</button></div></form></div>`;
   document.body.append(dialog);
+  const reviewDialog = document.createElement("dialog");
+  reviewDialog.className = "footer-dialog footer-review-dialog";
+  reviewDialog.innerHTML = `<div class="footer-dialog-card"><div class="footer-dialog-header"><div><h2>${text("reviews")}</h2><p>${text("reviewIntro")}</p></div><button class="footer-dialog-close" type="button" data-review-close aria-label="${text("close")}">×</button></div><form class="footer-feedback-form" id="footer-review-form"><label>${text("name")}<input name="displayName" maxlength="80" autocomplete="nickname"></label><label>Rating<select name="stars" required><option value="5">★★★★★</option><option value="4">★★★★☆</option><option value="3">★★★☆☆</option><option value="2">★★☆☆☆</option><option value="1">★☆☆☆☆</option></select></label><label>${text("message")}<textarea name="content" maxlength="2000" required placeholder="Maximum 50 words"></textarea></label><div class="footer-review-turnstile" data-review-turnstile hidden></div><p class="footer-review-status" data-review-status role="status" aria-live="polite"></p><div class="footer-feedback-actions"><button class="footer-dialog-close" type="button" data-review-close>${text("close")}</button><button class="footer-feedback-submit" type="submit">${text("send")}</button></div></form></div>`;
+  document.body.append(reviewDialog);
   let lastTrigger = null;
   document.querySelectorAll("[data-footer-open='contact']").forEach((button) => button.addEventListener("click", () => { lastTrigger = button; dialog.showModal(); dialog.querySelector("textarea").focus(); }));
+  document.querySelectorAll("[data-footer-open='review']").forEach((button) => button.addEventListener("click", () => { lastTrigger = button; reviewDialog.showModal(); reviewDialog.querySelector("textarea").focus(); prepareReviewTurnstile(); }));
   dialog.querySelectorAll("[data-footer-close]").forEach((button) => button.addEventListener("click", () => dialog.close()));
   dialog.addEventListener("close", () => lastTrigger && lastTrigger.focus());
+  reviewDialog.querySelectorAll("[data-review-close]").forEach((button) => button.addEventListener("click", () => reviewDialog.close()));
+  reviewDialog.addEventListener("close", () => lastTrigger && lastTrigger.focus());
   dialog.querySelector("form").addEventListener("submit", (event) => { event.preventDefault(); const data = new FormData(event.currentTarget); const subject = encodeURIComponent("Echora feedback and suggestion"); const body = encodeURIComponent(`Name: ${data.get("name") || "Not provided"}\n\n${data.get("message")}`); window.location.href = `mailto:security@askaechora.vercel.app?subject=${subject}&body=${body}`; dialog.close(); });
+  let reviewCaptchaToken = null;
+  let reviewCaptchaWidget = null;
+  let reviewTurnstilePromise = null;
+  async function prepareReviewTurnstile() {
+    const container = reviewDialog.querySelector("[data-review-turnstile]");
+    if (!apiConfig.turnstileSiteKey || reviewCaptchaWidget !== null) return;
+    try {
+      if (window.turnstile) {
+        reviewCaptchaWidget = window.turnstile.render(container, { sitekey: apiConfig.turnstileSiteKey, action: "submit-review", callback: (token) => { reviewCaptchaToken = token; } });
+        container.hidden = false;
+        return;
+      }
+      reviewTurnstilePromise ||= new Promise((resolve, reject) => { const script = document.createElement("script"); script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; script.async = true; script.onload = () => window.turnstile ? resolve(window.turnstile) : reject(new Error("Turnstile unavailable")); script.onerror = reject; document.head.append(script); });
+      const turnstile = await reviewTurnstilePromise;
+      container.hidden = false;
+      reviewCaptchaWidget = turnstile.render(container, { sitekey: apiConfig.turnstileSiteKey, action: "submit-review", callback: (token) => { reviewCaptchaToken = token; } });
+    } catch { reviewDialog.querySelector("[data-review-status]").textContent = "Human verification could not load."; }
+  }
+  reviewDialog.querySelector("form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const status = reviewDialog.querySelector("[data-review-status]");
+    const data = new FormData(event.currentTarget);
+    if (!reviewCaptchaToken) { status.textContent = "Complete the human verification check first."; return; }
+    try {
+      const response = await fetch(`${apiConfig.supabaseUrl}/functions/v1/echora-api`, { method: "POST", headers: { "Content-Type": "application/json", apikey: apiConfig.supabaseAnonKey }, body: JSON.stringify({ action: "submit-review", visitorToken: getReviewVisitorToken(), displayName: data.get("displayName"), content: data.get("content"), stars: Number(data.get("stars")), captchaToken: reviewCaptchaToken }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "The review could not be published.");
+      status.textContent = result.message || "Your review was published.";
+      event.currentTarget.reset();
+      renderReviews([]);
+      await loadPublishedReviews();
+      reviewCaptchaToken = null;
+      if (reviewCaptchaWidget !== null && window.turnstile) window.turnstile.reset(reviewCaptchaWidget);
+    } catch (error) { status.textContent = error.message; }
+  });
 
   const languageButton = footer.querySelector("[data-footer-language]");
   if (languageButton) languageButton.addEventListener("click", () => { const next = locales[(locales.indexOf(locale()) + 1) % locales.length]; if (window.EchoraI18n) window.EchoraI18n.setLanguage(next, true); else { localStorage.setItem("echora.language", next); window.location.reload(); } });
@@ -104,6 +147,36 @@
     clean.forEach((review) => { const card = document.createElement("article"); card.className = "footer-review-card"; card.innerHTML = `<div class="footer-review-stars" aria-label="${review.stars} out of 5 stars">${"★".repeat(review.stars)}${"☆".repeat(5 - review.stars)}</div><p></p>`; card.querySelector("p").textContent = review.text; track.append(card); });
     reviewCount = clean.length; reviewIndex = 0; track.style.transform = "translateX(0)"; empty.hidden = clean.length > 0; moveReviews(0);
   }
+
+  function getReviewVisitorToken() {
+    const storageKey = "echora.visitor-token";
+    let token = localStorage.getItem(storageKey);
+    if (!token) {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      token = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(storageKey, token);
+    }
+    return token;
+  }
+
+  async function loadPublishedReviews() {
+    if (!apiConfig.supabaseUrl || !apiConfig.supabaseAnonKey) return;
+    try {
+      const response = await fetch(`${apiConfig.supabaseUrl}/functions/v1/echora-api`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: apiConfig.supabaseAnonKey },
+        body: JSON.stringify({ action: "list-reviews", visitorToken: getReviewVisitorToken(), limit: 50, offset: 0 }),
+      });
+      if (!response.ok) return;
+      const result = await response.json();
+      if (Array.isArray(result.reviews)) renderReviews(result.reviews);
+    } catch {
+      // The honest empty state remains visible when the review service is unavailable.
+    }
+  }
+
   window.EchoraReviews = { render: renderReviews };
   renderReviews([]);
+  loadPublishedReviews();
 })();

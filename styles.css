@@ -4368,6 +4368,90 @@ html[data-theme="dark"] .menu-footer {
   }
 }
 
+/* Continuous scene architecture: one fixed night backdrop, transparent content bands. */
+.site-backdrop {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  width: 100%;
+  height: 100dvh;
+  background: #381A27;
+  pointer-events: none;
+}
+
+.site-backdrop::after {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(34, 13, 24, .28) 0%, transparent 28%, rgba(27, 11, 20, .12) 62%, rgba(27, 11, 20, .78) 100%),
+    linear-gradient(90deg, rgba(34, 13, 24, .34), transparent 58%, rgba(56, 26, 39, .08));
+  content: "";
+}
+
+.site-backdrop .hero-parallax-layer,
+.site-backdrop .hero-shade {
+  position: absolute;
+  height: 100%;
+}
+
+.site-backdrop .hero-layer-art,
+.site-backdrop .hero-layer-clouds,
+.site-backdrop .hero-atmosphere,
+.site-backdrop .hero-layer-roof,
+.site-backdrop .hero-shade {
+  z-index: 1;
+}
+
+.site-backdrop .hero-layer-art { z-index: 0; }
+.site-backdrop .hero-layer-clouds { z-index: 1; }
+.site-backdrop .hero-shade { z-index: 2; }
+.site-backdrop .hero-atmosphere { z-index: 3; }
+.site-backdrop .hero-layer-roof { z-index: 2; }
+
+.hero-stage,
+.content-section,
+.how-section,
+.ethos-section,
+.guide-section {
+  background: transparent;
+}
+
+.hero-stage {
+  z-index: 1;
+  isolation: auto;
+}
+
+.content-section {
+  overflow: visible;
+  isolation: isolate;
+  padding-block: clamp(4rem, 8vw, 7rem);
+}
+
+.content-section::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(27, 11, 20, .06) 42%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.journey-card {
+  min-height: 7.5rem;
+  height: auto;
+  overflow: visible;
+}
+
+.journey-copy p,
+.ethos-card p,
+.faq-answer p {
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 520px) {
   .agreement-actions {
     flex-direction: column-reverse;
