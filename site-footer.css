@@ -97,8 +97,25 @@
 .footer-theme-control svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; vertical-align: middle; }
 .footer-bottom p { margin: 0; }
 .footer-updated { color: rgba(247, 228, 233, .56); font-variant-numeric: tabular-nums; }
-.footer-dialog { width: min(100% - 2rem, 36rem); padding: 0; border: 1px solid rgba(231, 169, 186, .34); border-radius: 1.3rem; background: #381a27; color: #f7e4e9; box-shadow: 0 2rem 5rem rgba(10, 3, 8, .45); }
-.footer-dialog::backdrop { background: rgba(27, 11, 20, .68); backdrop-filter: blur(12px); }
+.footer-dialog {
+  width: min(100% - 1.5rem, 36rem);
+  max-width: calc(100% - 1.5rem);
+  max-height: min(92svh, 48rem);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid rgba(231, 169, 186, .34);
+  border-radius: 1.3rem;
+  background: #381a27;
+  color: #f7e4e9;
+  box-shadow: 0 2rem 5rem rgba(10, 3, 8, .45);
+  animation: footer-dialog-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.footer-dialog::backdrop { background: rgba(27, 11, 20, .72); transition: opacity 200ms ease; }
+@keyframes footer-dialog-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 .footer-dialog-card { padding: clamp(1.3rem, 4vw, 2.25rem); }
 .footer-dialog-header { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
 .footer-dialog h2 { margin: 0; color: #fff5f7; font: 500 clamp(1.8rem, 5vw, 2.6rem)/1.05 "Playfair Display", Georgia, serif; }
@@ -114,9 +131,28 @@
 .footer-feedback-form input:focus, .footer-feedback-form textarea:focus { outline: 2px solid #e7a9ba; outline-offset: 2px; }
 .footer-feedback-actions { display: flex; justify-content: flex-end; gap: .6rem; }
 .footer-feedback-submit { border: 0; border-radius: 999px; background: linear-gradient(125deg, #c27c92, #85415c); color: #fff; font-weight: 700; padding: .7rem 1rem; cursor: pointer; }
-@media (max-width: 760px) { .footer-identity { grid-template-columns: 1fr; gap: 2rem; } .footer-engagement-intro { grid-template-columns: 1fr; gap: .75rem; } .footer-engagement-cta { margin-top: .75rem; } .footer-review-heading { display: block; } .footer-review-track { grid-auto-columns: calc((100% - 1rem) / 2); } .footer-bottom-controls { order: 0; margin-left: 0; } }
-@media (max-width: 460px) { .site-footer { padding-inline: 1rem; } .footer-links-grid { grid-template-columns: 1fr; gap: 1.25rem; } .footer-review-track { grid-auto-columns: calc((100% - 1rem) / 2); } .footer-bottom { display: grid; } }
-@media (prefers-reduced-motion: reduce) { .footer-engagement::before { animation: none; } .footer-link, .footer-link-btn, .footer-social-link, .footer-control, .footer-review-track, .footer-engagement-cta { transition: none; } }
+@media (max-width: 960px) {
+  .footer-engagement-intro { grid-template-columns: 1fr; gap: 1rem; }
+  .footer-identity { grid-template-columns: 1fr; gap: 2rem; }
+  .footer-engagement-cta { margin-top: .5rem; }
+  .footer-review-track { grid-auto-columns: calc((100% - 1rem) / 2); }
+}
+@media (max-width: 760px) {
+  .footer-review-heading { display: block; }
+  .footer-bottom-controls { order: 0; margin-left: 0; }
+}
+@media (max-width: 520px) {
+  .site-footer { padding-inline: 1rem; padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+  .footer-links-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+  .footer-review-track { grid-auto-columns: 100%; }
+  .footer-bottom { display: grid; gap: .75rem; }
+  .footer-engagement .footer-socials { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-engagement::before { animation: none; }
+  .footer-dialog { animation: none; }
+  .footer-link, .footer-link-btn, .footer-social-link, .footer-control, .footer-review-track, .footer-engagement-cta, .footer-review-card { transition: none; }
+}
 
 /* Let the shared fixed scene continue through the engagement area and footer. */
 .footer-engagement {
@@ -129,6 +165,7 @@
 
 .site-footer {
   margin-top: 0;
+  padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
   border-top: 0;
   background: linear-gradient(180deg, rgba(27, 11, 20, .18), rgba(27, 11, 20, .72));
   mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 100%);
@@ -136,7 +173,10 @@
 }
 
 /* Keep the public review treatment after the base footer rules. */
-.footer-review-card { min-height: 12rem; padding: clamp(1rem, 2vw, 1.35rem); background: linear-gradient(145deg, rgba(56, 26, 39, .72), rgba(27, 11, 20, .48)); box-shadow: inset 0 1px rgba(247, 228, 233, .08), 0 .9rem 2rem rgba(10, 3, 8, .16); }
+.footer-review-card { min-height: 12rem; padding: clamp(1rem, 2vw, 1.35rem); background: linear-gradient(145deg, rgba(56, 26, 39, .72), rgba(27, 11, 20, .48)); box-shadow: inset 0 1px rgba(247, 228, 233, .08), 0 .9rem 2rem rgba(10, 3, 8, .16); transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms ease, box-shadow 220ms ease; }
+@media (hover: hover) and (pointer: fine) {
+  .footer-review-card:hover { transform: translateY(-3px); border-color: rgba(231, 169, 186, .36); box-shadow: inset 0 1px rgba(247, 228, 233, .14), 0 1.2rem 2.4rem rgba(10, 3, 8, .26); }
+}
 .footer-review-card-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .65rem; align-items: center; }
 .footer-review-avatar { display: grid; width: 2.35rem; height: 2.35rem; place-items: center; border: 1px solid rgba(231, 169, 186, .34); border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(247, 228, 233, .82), rgba(199, 124, 146, .38) 42%, rgba(56, 26, 39, .8)); color: #381a27; }
 .footer-review-avatar svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }

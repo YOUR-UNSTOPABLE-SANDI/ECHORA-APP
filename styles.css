@@ -19,6 +19,8 @@
   --error: #8A2633;
   --content-width: 1440px;
   --page-gutter: clamp(1rem, 4vw, 4rem);
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
   font-family: "DM Sans", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -4690,6 +4692,24 @@ html[data-theme="dark"] .menu-footer {
 
   .thought-card:hover {
     transform: none;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .journey-card:hover,
+  .ethos-card:hover,
+  .faq-item:hover,
+  .hero-cta-split:hover,
+  .hero-demo-button:hover,
+  .language-toggle:hover,
+  .theme-toggle:hover,
+  .button:hover:not(:disabled) {
+    transform: none;
+  }
+
+  .journey-card::after,
+  .hero-cta-split::after {
+    display: none;
   }
 }
 
