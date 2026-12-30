@@ -129,6 +129,7 @@
       reviewWordCount.textContent = `0 / 50 ${text("reviewWords")}`;
       resetReviewCaptcha();
       await loadPublishedReviews();
+      reviewDialog.close();
     } catch (error) { status.textContent = error.message; }
   });
 

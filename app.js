@@ -215,15 +215,23 @@
 
   function resetCaptcha(captcha) {
     captcha.token = null;
-    if (captcha.widgetId !== null && window.turnstile) {
-      window.turnstile.reset(captcha.widgetId);
+    if (captcha.widgetId !== null && captcha.widgetId !== undefined
+      && window.turnstile && typeof window.turnstile.reset === "function") {
+      try {
+        window.turnstile.reset(captcha.widgetId);
+      } catch {
+        // Turnstile may invalidate a consumed widget handle. Cleanup must not
+        // replace a successful post or response with a client-side exception.
+      }
     }
+    captcha.widgetId = null;
   }
 
   function clearCaptchaChallenge(captcha) {
     captcha.required = false;
     captcha.container.hidden = true;
     resetCaptcha(captcha);
+    captcha.container.replaceChildren();
   }
 
   function setBusy(button, busy, busyTextKey) {

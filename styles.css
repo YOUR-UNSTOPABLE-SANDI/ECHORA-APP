@@ -4486,3 +4486,45 @@ html[data-theme="dark"] .menu-footer {
     filter: none !important;
   }
 }
+
+/* Touch devices keep the scene fixed and leave vertical scrolling to the browser. */
+@media (pointer: coarse) {
+  .site-backdrop {
+    height: 100svh;
+  }
+
+  .site-backdrop .hero-parallax-layer,
+  .site-backdrop .hero-layer-art,
+  .site-backdrop .hero-layer-clouds,
+  .site-backdrop .hero-atmosphere,
+  .site-backdrop .hero-layer-roof {
+    transform: none !important;
+    will-change: auto;
+  }
+
+  .site-backdrop .hero-art {
+    animation: none;
+    transform: none;
+  }
+
+  .thought-card {
+    animation-delay: 0ms;
+    animation: none;
+    transition: none;
+  }
+
+  .thought-card:hover {
+    transform: none;
+  }
+}
+
+/* Keep the artwork visible beneath dark-mode surfaces. */
+html[data-theme="dark"] .site-backdrop::after {
+  background:
+    linear-gradient(180deg, rgba(34, 13, 24, .16) 0%, transparent 32%, rgba(27, 11, 20, .34) 100%),
+    linear-gradient(90deg, rgba(34, 13, 24, .22), transparent 62%, rgba(56, 26, 39, .04));
+}
+
+html[data-theme="dark"] .hero-art {
+  filter: brightness(.94) saturate(1.02) contrast(.98);
+}
