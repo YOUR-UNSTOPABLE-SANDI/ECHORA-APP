@@ -7,6 +7,7 @@
   const postForm = document.querySelector("#post-form");
   const postSubmitButton = document.querySelector("#post-submit");
   const postHoldWrap = postSubmitButton ? postSubmitButton.closest(".hold-submit-wrap") : null;
+  const postHoldCountdown = document.querySelector("#post-hold-countdown");
   const postContent = document.querySelector("#post-content");
   const postCount = document.querySelector("#post-count");
   const postWritingHint = document.querySelector("#post-writing-hint");
@@ -493,7 +494,7 @@
       return;
     }
     const clamped = Math.max(0, Math.min(1, progress));
-    postHoldWrap.style.setProperty("--hold-progress", clamped.toFixed(4));
+    postHoldWrap.style.setProperty("--hold-progress-percent", `${(clamped * 100).toFixed(2)}%`);
   }
 
   function cancelHold(showHint) {
@@ -505,6 +506,9 @@
       postHoldWrap.classList.remove("is-holding");
     }
     setHoldProgress(0);
+    if (!holdCompleted && postHoldCountdown) {
+      postHoldCountdown.textContent = "3s";
+    }
     if (showHint && !holdCompleted) {
       setStatus(postStatus, "status.holdLonger");
     }
@@ -524,6 +528,9 @@
     setStatus(postStatus, "");
     holdCompleted = false;
     holdStartTime = performance.now();
+    if (postHoldCountdown) {
+      postHoldCountdown.textContent = "3s";
+    }
     if (postHoldWrap) {
       postHoldWrap.classList.add("is-holding");
     }
@@ -540,10 +547,18 @@
       const elapsed = now - holdStartTime;
       const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
       setHoldProgress(progress);
+      const secondsLeft = Math.max(0, Math.ceil((HOLD_DURATION_MS - elapsed) / 1000));
+      const countdownText = `${secondsLeft}s`;
+      if (postHoldCountdown && postHoldCountdown.textContent !== countdownText) {
+        postHoldCountdown.textContent = countdownText;
+      }
 
       if (progress >= 1) {
         holdFrameId = null;
         holdCompleted = true;
+        if (postHoldCountdown) {
+          postHoldCountdown.textContent = "✓";
+        }
         if (postHoldWrap) {
           postHoldWrap.classList.remove("is-holding");
         }
@@ -584,7 +599,6 @@
       return;
     }
     holdSubmitArmed = false;
-    setHoldProgress(0);
     setStatus(postStatus, "");
     postResult.hidden = true;
     const button = postSubmitButton;
@@ -624,6 +638,10 @@
         clearCaptchaChallenge(postCaptcha);
       }
       setBusy(button, false);
+      setHoldProgress(0);
+      if (postHoldCountdown) {
+        postHoldCountdown.textContent = "3s";
+      }
     }
   });
 

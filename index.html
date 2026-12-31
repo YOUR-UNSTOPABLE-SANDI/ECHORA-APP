@@ -313,17 +313,17 @@
                 <div class="form-footer">
                   <span id="post-count" class="character-count">0 / 2000</span>
                   <div class="hold-submit-wrap">
-                    <button id="post-submit" class="button button-primary hold-submit-btn" type="button" aria-describedby="post-hold-hint">
+                    <button id="post-submit" class="button button-primary hold-submit-btn" type="button">
                       <span class="hold-liquid-fill" aria-hidden="true"></span>
                       <span class="hold-btn-content">
-                        <span data-i18n="compose.submit">Leave your thought</span>
-                        <span aria-hidden="true">→</span>
+                        <span class="hold-btn-main">
+                          <span data-i18n="compose.submit">Leave your thought</span>
+                          <span aria-hidden="true">→</span>
+                        </span>
+                        <span class="hold-countdown" aria-hidden="true"><span id="post-hold-countdown" class="hold-countdown-value">3s</span></span>
+                        <span class="hold-btn-instruction" data-i18n="compose.holdHint">Hold for 3s to send</span>
                       </span>
                     </button>
-                    <div class="hold-track-bar" aria-hidden="true">
-                      <span class="hold-track-fill"></span>
-                    </div>
-                    <span id="post-hold-hint" class="hold-hint" data-i18n="compose.holdHint">Hold for 3s to send</span>
                   </div>
                 </div>
               </form>

@@ -1645,60 +1645,136 @@ input::placeholder {
 }
 
 .hold-submit-wrap {
-  --hold-progress: 0;
+  --hold-progress-percent: 0%;
   display: grid;
   justify-items: end;
-  gap: 0.35rem;
 }
 
 .hold-submit-btn {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
+  min-width: 15.5rem;
+  padding: 0.55rem 0.8rem;
   border: 1px solid rgba(110, 45, 64, 0.34);
-  border-radius: 999px;
-  background: linear-gradient(135deg, rgba(247, 228, 233, 0.38), rgba(194, 124, 146, 0.24));
+  border-radius: 1.2rem;
+  background: linear-gradient(145deg, rgba(255, 250, 252, 0.72), rgba(194, 124, 146, 0.22));
   box-shadow:
-    0 0.5rem 1.4rem rgba(56, 26, 39, 0.16),
+    0 7px 0 rgba(91, 35, 55, 0.22),
+    0 14px 24px rgba(56, 26, 39, 0.16),
     inset 0 1px 0 rgba(255, 250, 252, 0.65),
-    inset 0 -1px 0 rgba(110, 45, 64, 0.2);
+    inset 0 -2px 0 rgba(110, 45, 64, 0.2);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   color: var(--plum);
+  transform-style: preserve-3d;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 200ms ease;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms ease, border-color 200ms ease;
 }
 
 .hold-submit-btn:hover:not(:disabled) {
+  transform: perspective(700px) translateY(-2px) rotateX(1.5deg);
   border-color: rgba(110, 45, 64, 0.52);
-  background: linear-gradient(135deg, rgba(247, 228, 233, 0.52), rgba(194, 124, 146, 0.32));
   box-shadow:
-    0 0.7rem 1.8rem rgba(56, 26, 39, 0.22),
-    inset 0 1px 0 rgba(255, 250, 252, 0.78);
+    0 9px 0 rgba(91, 35, 55, 0.22),
+    0 18px 28px rgba(56, 26, 39, 0.22),
+    inset 0 1px 0 rgba(255, 250, 252, 0.82),
+    inset 0 -2px 0 rgba(110, 45, 64, 0.16);
 }
 
 .hold-submit-wrap.is-holding .hold-submit-btn {
-  transform: scale(0.985);
+  transform: perspective(700px) translateY(5px) scale(0.99);
   border-color: rgba(152, 84, 109, 0.78);
   box-shadow:
-    0 0.6rem 2rem rgba(110, 45, 64, 0.34),
-    inset 0 1px 0 rgba(255, 250, 252, 0.72);
+    0 2px 0 rgba(91, 35, 55, 0.24),
+    0 7px 14px rgba(110, 45, 64, 0.28),
+    inset 0 1px 0 rgba(255, 250, 252, 0.72),
+    inset 0 -2px 0 rgba(110, 45, 64, 0.16);
 }
 
 .hold-btn-content {
   position: relative;
   z-index: 2;
-  display: inline-flex;
+  display: grid;
+  width: 100%;
+  min-height: 3.1rem;
+  grid-template-columns: minmax(0, 1fr) 2.55rem;
+  grid-template-rows: auto auto;
   align-items: center;
-  gap: 0.5rem;
+  column-gap: 0.65rem;
+  row-gap: 0.08rem;
+  text-align: left;
   transition: color 220ms ease;
 }
 
+.hold-btn-main {
+  display: inline-flex;
+  min-width: 0;
+  grid-column: 1;
+  grid-row: 1;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.95rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.hold-btn-instruction {
+  grid-column: 1;
+  grid-row: 2;
+  color: rgba(110, 45, 64, 0.78);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  transition: color 220ms ease;
+}
+
+.hold-countdown {
+  display: grid;
+  width: 2.55rem;
+  aspect-ratio: 1;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  place-items: center;
+  padding: 0.19rem;
+  border-radius: 50%;
+  background: conic-gradient(from -90deg, var(--wine) var(--hold-progress-percent, 0%), rgba(110, 45, 64, 0.16) 0);
+  box-shadow: 0 0.28rem 0.6rem rgba(56, 26, 39, 0.2), inset 0 1px 0 rgba(255, 250, 252, 0.55);
+}
+
+.hold-countdown-value {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border-radius: inherit;
+  background: linear-gradient(145deg, rgba(255, 250, 252, 0.96), rgba(247, 228, 233, 0.82));
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.82), inset 0 -2px 4px rgba(110, 45, 64, 0.12);
+  color: var(--plum);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
 .hold-submit-wrap.is-holding .hold-btn-content {
-  color: #FFFAFC;
+  color: #ffeff4;
   text-shadow: 0 1px 6px rgba(34, 13, 24, 0.42);
+}
+
+.hold-submit-wrap.is-holding .hold-btn-instruction {
+  color: rgba(255, 250, 252, 0.88);
+}
+
+.hold-submit-wrap.is-holding .hold-countdown-value {
+  background: linear-gradient(145deg, rgba(110, 45, 64, 0.82), rgba(56, 26, 39, 0.94));
+  color: #fffafd;
+  text-shadow: 0 1px 5px rgba(25, 8, 16, 0.5);
 }
 
 .hold-liquid-fill {
@@ -1707,10 +1783,10 @@ input::placeholder {
   inset: 0;
   border-radius: inherit;
   background:
-    linear-gradient(180deg, rgba(255, 250, 252, 0.26) 0%, transparent 45%),
-    linear-gradient(105deg, rgba(110, 45, 64, 0.92) 0%, rgba(152, 84, 109, 0.92) 55%, rgba(194, 124, 146, 0.95) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 250, 252, 0.48), 4px 0 18px rgba(231, 169, 186, 0.55);
-  transform: translateX(calc((var(--hold-progress, 0) - 1) * 100%));
+    linear-gradient(180deg, rgba(255, 250, 252, 0.16), transparent 35%),
+    linear-gradient(145deg, rgba(110, 45, 64, 0.96), rgba(152, 84, 109, 0.98) 58%, rgba(194, 124, 146, 0.98));
+  box-shadow: inset 0 1px 0 rgba(255, 250, 252, 0.5), inset 0 -8px 14px rgba(56, 26, 39, 0.24);
+  transform: translateY(calc(100% - var(--hold-progress-percent, 0%)));
   will-change: transform;
   pointer-events: none;
 }
@@ -1718,89 +1794,78 @@ input::placeholder {
 .hold-liquid-fill::before,
 .hold-liquid-fill::after {
   position: absolute;
-  top: -35%;
-  right: -14px;
-  width: 28px;
-  height: 170%;
-  border-radius: 44%;
-  background: radial-gradient(circle at 30% 50%, rgba(255, 250, 252, 0.52), rgba(231, 169, 186, 0.28) 65%, transparent 100%);
+  top: -0.5rem;
+  left: -8%;
+  width: 116%;
+  height: 1.1rem;
+  border-radius: 48%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 250, 252, 0.72), rgba(231, 169, 186, 0.34) 58%, transparent 78%);
   opacity: 0;
   pointer-events: none;
   content: "";
 }
 
+.hold-liquid-fill::after {
+  top: -0.28rem;
+  left: -18%;
+  width: 136%;
+  height: 0.7rem;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 250, 252, 0.45), transparent 72%);
+}
+
 .hold-submit-wrap.is-holding .hold-liquid-fill::before {
-  opacity: 1;
-  animation: liquid-slosh 1.15s ease-in-out infinite;
+  opacity: 0.88;
+  animation: liquid-slosh 1.35s ease-in-out infinite;
 }
 
 .hold-submit-wrap.is-holding .hold-liquid-fill::after {
-  opacity: 0.75;
-  animation: liquid-slosh 1.55s 0.35s ease-in-out infinite reverse;
+  opacity: 0.7;
+  animation: liquid-slosh 1.7s 0.25s ease-in-out infinite reverse;
 }
 
 @keyframes liquid-slosh {
   0%,
   100% {
-    transform: translateY(-6%) rotate(-6deg) scaleY(1);
+    transform: translateX(-2%) rotate(-2deg) scaleY(0.96);
   }
 
   50% {
-    transform: translateY(6%) rotate(8deg) scaleY(1.06);
+    transform: translateX(2%) rotate(2deg) scaleY(1.12);
   }
-}
-
-.hold-track-bar {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  height: 4px;
-  border: 1px solid rgba(110, 45, 64, 0.22);
-  border-radius: 999px;
-  background: rgba(247, 228, 233, 0.42);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-
-.hold-track-fill {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--wine), var(--rose), var(--blush));
-  transform-origin: left center;
-  transform: scaleX(var(--hold-progress, 0));
-  will-change: transform;
-}
-
-.hold-hint {
-  color: rgba(110, 45, 64, 0.82);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
 }
 
 html[data-theme="dark"] .hold-submit-btn {
   border-color: rgba(231, 169, 186, 0.38);
   background: linear-gradient(135deg, rgba(194, 124, 146, 0.16), rgba(110, 45, 64, 0.28));
   box-shadow:
-    0 0.55rem 1.6rem rgba(10, 3, 7, 0.42),
-    inset 0 1px 0 rgba(255, 250, 252, 0.28);
+    0 7px 0 rgba(10, 3, 7, 0.44),
+    0 14px 24px rgba(10, 3, 7, 0.42),
+    inset 0 1px 0 rgba(255, 250, 252, 0.28),
+    inset 0 -2px 0 rgba(10, 3, 7, 0.3);
   color: #F7E4E9;
 }
 
 html[data-theme="dark"] .hold-submit-btn:hover:not(:disabled) {
+  transform: perspective(700px) translateY(-2px) rotateX(1.5deg);
   border-color: rgba(231, 169, 186, 0.62);
-  background: linear-gradient(135deg, rgba(194, 124, 146, 0.24), rgba(110, 45, 64, 0.38));
+  box-shadow:
+    0 9px 0 rgba(10, 3, 7, 0.44),
+    0 18px 28px rgba(10, 3, 7, 0.48),
+    inset 0 1px 0 rgba(255, 250, 252, 0.34),
+    inset 0 -2px 0 rgba(10, 3, 7, 0.25);
 }
 
-html[data-theme="dark"] .hold-track-bar {
-  border-color: rgba(231, 169, 186, 0.26);
-  background: rgba(56, 26, 39, 0.55);
+html[data-theme="dark"] .hold-submit-wrap.is-holding .hold-submit-btn {
+  transform: perspective(700px) translateY(5px) scale(0.99);
+  box-shadow:
+    0 2px 0 rgba(10, 3, 7, 0.5),
+    0 7px 14px rgba(10, 3, 7, 0.38),
+    inset 0 1px 0 rgba(255, 250, 252, 0.28),
+    inset 0 -2px 0 rgba(10, 3, 7, 0.3);
 }
 
-html[data-theme="dark"] .hold-hint {
-  color: rgba(231, 169, 186, 0.82);
+html[data-theme="dark"] .hold-btn-instruction {
+  color: rgba(231, 169, 186, 0.92);
 }
 
 .turnstile-widget {
