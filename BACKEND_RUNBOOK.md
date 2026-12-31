@@ -35,6 +35,10 @@ supabase/migrations/20261230120000_reviews_and_public_review_rpc.sql
 
 Do not run `supabase db push` without `--remote` unless Docker Desktop is running and you intentionally want to update the local Supabase stack.
 
+## API ingress
+
+Follow [the ingress rollout steps](./ingress/DEPLOY.md) before deploying an Edge Function that requires the Worker secret.
+
 ## Required secrets
 
 The Edge Function needs Supabase's injected `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Configure these custom secrets:

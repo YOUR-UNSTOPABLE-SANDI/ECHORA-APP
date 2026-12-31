@@ -121,7 +121,7 @@
     if (wordCount < 1 || wordCount > 50) { status.textContent = text("reviewRange"); return; }
     if (!reviewCaptchaToken) { status.textContent = text("captcha"); return; }
     try {
-      const response = await fetch(`${apiConfig.supabaseUrl}/functions/v1/echora-api`, { method: "POST", headers: { "Content-Type": "application/json", apikey: apiConfig.supabaseAnonKey }, body: JSON.stringify({ action: "submit-review", visitorToken: getReviewVisitorToken(), content, stars: Number(data.get("stars")), captchaToken: reviewCaptchaToken }) });
+      const response = await fetch(apiConfig.apiUrl || `${apiConfig.supabaseUrl}/functions/v1/echora-api`, { method: "POST", headers: { "Content-Type": "application/json", apikey: apiConfig.supabaseAnonKey }, body: JSON.stringify({ action: "submit-review", visitorToken: getReviewVisitorToken(), content, stars: Number(data.get("stars")), captchaToken: reviewCaptchaToken }) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "The review could not be published.");
       status.textContent = result.message || "Your review was published.";
@@ -207,7 +207,7 @@
   async function loadPublishedReviews() {
     if (!apiConfig.supabaseUrl || !apiConfig.supabaseAnonKey) return;
     try {
-      const response = await fetch(`${apiConfig.supabaseUrl}/functions/v1/echora-api`, {
+      const response = await fetch(apiConfig.apiUrl || `${apiConfig.supabaseUrl}/functions/v1/echora-api`, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: apiConfig.supabaseAnonKey },
         body: JSON.stringify({ action: "list-reviews", visitorToken: getReviewVisitorToken(), limit: 50, offset: 0 }),

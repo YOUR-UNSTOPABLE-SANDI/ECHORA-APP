@@ -1,7 +1,9 @@
+import { timingSafeEqual } from "node:crypto";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
 const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+const ingressSecret = new TextEncoder().encode(Deno.env.get("ECHORA_INGRESS_SECRET") ?? "");
 const turnstileSecretKey = Deno.env.get("TURNSTILE_SECRET_KEY");
 const allowedOrigins = (Deno.env.get("APP_ORIGINS") ?? "")
   .split(",")
@@ -158,6 +160,14 @@ Deno.serve(async (request) => {
     return json({ error: "Origin not allowed." }, 403, headers);
   }
 
+  if (ingressSecret.length < 32) {
+    return json({ error: "Requests are temporarily unavailable. Please try again." }, 503, headers);
+  }
+  const presented = new TextEncoder().encode(request.headers.get("X-Echora-Ingress-Secret") ?? "");
+  if (presented.length !== ingressSecret.length || !timingSafeEqual(presented, ingressSecret)) {
+    return json({ error: "Request must use the configured API entry point." }, 403, headers);
+  }
+
   const contentType = (request.headers.get("content-type") ?? "")
     .split(";", 1)[0]
     .trim()
@@ -234,23 +244,22 @@ Deno.serve(async (request) => {
       return json({ error: "Unknown action." }, 400, headers);
     }
 
-    const globalRateLimit = await consumeRateLimit(
-      supabase,
-      await hash(`echora:global:${action}`),
-      action,
-      globalPolicy.maxRequests,
-      globalPolicy.windowSeconds,
-      null,
-      false,
-    );
-
-    if (!globalRateLimit) {
-      return json({ error: "Requests are temporarily unavailable. Please try again." }, 503, headers);
-    }
-
-    if (!globalRateLimit.allowed) {
-      return rateLimitedResponse(globalRateLimit.retry_after_seconds, headers);
-    }
+    // Count admitted work separately from ingress attempts and browser limits.
+    const admitWork = async () => {
+      const bucket = await consumeRateLimit(
+        supabase,
+        await hash(`echora:global:${action}`),
+        action,
+        globalPolicy.maxRequests,
+        globalPolicy.windowSeconds,
+        null,
+        false,
+      );
+      if (!bucket) {
+        return json({ error: "Requests are temporarily unavailable. Please try again." }, 503, headers);
+      }
+      return bucket.allowed ? null : rateLimitedResponse(bucket.retry_after_seconds, headers);
+    };
 
     const visitorToken = payload.visitorToken;
     if (!validVisitorToken(visitorToken)) {
@@ -367,6 +376,9 @@ Deno.serve(async (request) => {
         return json({ error: "Enter a thought containing 1 to 2,000 characters, with no control characters." }, 400, headers);
       }
 
+      const denied = await admitWork();
+      if (denied) return denied;
+
       const bytes = crypto.getRandomValues(new Uint8Array(18));
       const accessCode = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
       const { data, error } = await supabase
@@ -393,6 +405,9 @@ Deno.serve(async (request) => {
         return json({ error: "The excluded thought list is invalid." }, 400, headers);
       }
 
+      const denied = await admitWork();
+      if (denied) return denied;
+
       const { data, error } = await supabase.rpc("next_available_posts", {
         p_visitor_hash: await hash(visitorToken),
         p_excluded_post_ids: Array.from(new Set(excludedPostIds)),
@@ -407,6 +422,9 @@ Deno.serve(async (request) => {
       if (!content || !validUuid(payload.postId)) {
         return json({ error: "Enter a response containing 1 to 1,000 characters, with no control characters." }, 400, headers);
       }
+
+      const denied = await admitWork();
+      if (denied) return denied;
 
       const { error } = await supabase.from("responses").insert({
         post_id: payload.postId,
@@ -448,6 +466,9 @@ Deno.serve(async (request) => {
         return json({ error: "Choose a rating from 1 to 5 stars." }, 400, headers);
       }
 
+      const denied = await admitWork();
+      if (denied) return denied;
+
       const { data, error } = await supabase
         .from("reviews")
         .insert({
@@ -469,11 +490,14 @@ Deno.serve(async (request) => {
       const requestedLimit = payload.limit === undefined ? 20 : payload.limit;
       const requestedOffset = payload.offset === undefined ? 0 : payload.offset;
       if (
-        !Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 50
-        || !Number.isInteger(requestedOffset) || requestedOffset < 0
+        typeof requestedLimit !== "number" || !Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 50
+        || typeof requestedOffset !== "number" || !Number.isInteger(requestedOffset) || requestedOffset < 0
       ) {
         return json({ error: "The review page parameters are invalid." }, 400, headers);
       }
+
+      const denied = await admitWork();
+      if (denied) return denied;
 
       const { data, error } = await supabase.rpc("list_published_reviews", {
         p_limit: requestedLimit,
@@ -488,6 +512,9 @@ Deno.serve(async (request) => {
       if (!/^[a-f0-9]{36}$/.test(accessCode)) {
         return json({ error: "That access code is not valid." }, 400, headers);
       }
+
+      const denied = await admitWork();
+      if (denied) return denied;
 
       const { data: post, error: postError } = await supabase
         .from("posts")

@@ -12,6 +12,7 @@ Echora is a small anonymous posting and response app. Visitors can leave a thoug
 - The private access code is generated randomly, shown once, and stored as a SHA-256 hash in the database.
 - A random browser token helps prevent responding to one's own post and enforces one response per browser token per post. The server stores only its hash.
 - Per-browser-token rate limits are enforced server-side with PostgreSQL: 3 posts per 10 minutes, 10 responses per hour, 30 thought lookups per hour, and 10 retrieval attempts per 10 minutes.
+- A Cloudflare Worker limits API attempts before forwarding requests. [See the ingress rollout steps](./ingress/DEPLOY.md).
 - Project-wide safety caps per 10 minutes are 60 posts, 180 responses, 600 thought lookups, and 300 retrievals. Reaching a global cap temporarily limits all visitors for that action.
 - Cloudflare Turnstile is requested only after repeated writes (from the 3rd post per 10 minutes or 5th response per hour); hard per-token limits still apply. The Edge Function validates each single-use token and checks its action and hostname.
 - The Edge Function enforces a 16 KiB request-body limit, validates UTF-8 JSON, normalizes text to NFC, enforces Unicode character limits, and rejects unsupported control characters. User text is rendered with DOM `textContent` rather than interpreted as HTML.
@@ -54,7 +55,7 @@ This is an initial implementation, not a complete production launch. Per-token l
    supabase functions deploy echora-api
    ```
 
-   The function is public for anonymous visitors (`verify_jwt = false`); its database tables remain inaccessible directly due to RLS and revoked table privileges. Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. Never put the service-role key in the frontend.
+   The Worker serves anonymous visitors. The function keeps `verify_jwt = false` and authenticates the Worker with its server secret. Database tables remain inaccessible directly to ordinary API roles. Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. Never put the service-role key in the frontend.
 
 9. Verify the review backend after applying the final migrations and redeploying the function:
 
@@ -80,14 +81,14 @@ The site stays in setup mode until `config.js` contains valid Supabase settings.
 
 ## Privacy notes
 
-- The browser talks to the Edge Function using the public anon key; database access is performed server-side.
-- The Edge Function is intentionally public for anonymous use. CORS limits browser origins but is not caller authentication; visitor-token and global action limits protect API capacity, risk-triggered Turnstile challenges protect repeated writes, and private retrieval requires the high-entropy access code.
+- The browser calls the API ingress Worker with the public anon key. The Worker authenticates to the Supabase Edge Function with a separate server secret; database access remains server-side.
+- The Worker accepts anonymous visitors. CORS limits browser origins; the Edge Function requires the Worker secret for POST requests. Visitor-token and global action limits protect API capacity, risk-triggered Turnstile challenges protect repeated writes, and private retrieval requires the high-entropy access code.
 - API responses use `Cache-Control: no-store` so access codes and private replies are not cached.
 - Row-level security is enabled and forced on the app tables, and `anon`/`authenticated` roles have no direct table privileges. FORCE RLS does not restrict the current database owner or `service_role`, which have `BYPASSRLS`.
 - Responses and post content are returned only through the Edge Function's explicit actions.
 - Access codes have 144 bits of randomness. Only their SHA-256 hashes are stored.
 - The browser token is pseudonymous, not proof of a real-world person. Clearing browser storage can create a new token and bypass per-browser limits; shared global caps are not identity-based and may throttle all visitors when reached.
-- Rate limiting does not use IP addresses. Global counters are action-level totals; per-browser counters store only a hash of the visitor token and are deleted hourly after their windows expire.
+- Cloudflare uses client IP addresses to limit API attempts at ingress. PostgreSQL global counters are action-level totals; per-browser counters store only a hash of the visitor token and are cleaned after expiration.
 
 ## Policies and safety documents
 

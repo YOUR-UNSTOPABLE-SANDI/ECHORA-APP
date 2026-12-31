@@ -5,6 +5,7 @@
 - Service-role access restricted to the Edge Function
 - Duplicate-reply unique constraint and self-reply DB trigger
 - Per-token and global rate limits (`consume_rate_limit_v2`)
+- Cloudflare per-IP attempt limit at API ingress after the Worker rollout
 - Risk-triggered Cloudflare Turnstile with server-side verification
 - Exact `APP_ORIGINS` CORS allowlist
 - 16 KiB body limit, strict UTF-8, NFC normalization, control-char rejection
@@ -14,7 +15,6 @@
 
 **Don't have**
 - User accounts, login, or MFA
-- IP-based rate limiting or bot blocking
 - Access code recovery or revocation
 - Self-service edit or delete
 - In-product report button or moderation queue
@@ -36,7 +36,6 @@
 | Automated content/toxicity/PII moderation | Medium | 5 — Medium–High (catches sensitive data or abuse before it reaches strangers) |
 | Self-service delete (e.g., via access code) | Medium | 6 — Medium (lets users remove accidental PII immediately) |
 | Automated abuse alerts or security audit logging | Medium | 7 — Medium (visibility into attacks, spikes, and incidents) |
-| IP-based rate limiting or bot blocking | Medium | 8 — Medium (stops token-reset bypasses; requires privacy-policy update) |
 | Access code revocation/rotation | Medium | 9 — Low–Medium (useful if a code leaks, less urgent than deletion) |
 | Age verification | Medium–Hard | 10 — Low–Medium (depends on jurisdiction and audience policy) |
 | End-to-end encryption (E2EE) beyond provider defaults | Hard | 11 — Lowest (conflicts with anonymous discovery and moderation workflows) |
