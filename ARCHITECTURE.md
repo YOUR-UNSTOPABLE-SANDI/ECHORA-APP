@@ -67,7 +67,7 @@ The three action buttons in the desktop header are the only three-action pill na
 `app.js` sends JSON `POST` requests to:
 
 ```text
-{supabaseUrl}/functions/v1/echora-api
+{apiUrl}  # Cloudflare Worker URL ending in /functions/v1/echora-api
 ```
 
 The request includes the public `apikey` header and a JSON body. There is no browser-side Supabase table query. The API accepts these actions:
@@ -112,14 +112,14 @@ Access codes are generated from 18 random bytes (36 hex characters); only a SHA-
 
 ## Abuse controls and security boundaries
 
-- `verify_jwt = false` is intentional for anonymous access. The endpoint is publicly callable; CORS is not authentication.
+- `verify_jwt = false` allows the anonymous flow through the Worker. The Supabase endpoint requires the Worker secret before processing POST requests; CORS is not authentication.
 - `APP_ORIGINS` is a comma-separated list of exact browser origins (scheme + host, no trailing slash). It controls CORS and supplies allowed hostnames for Turnstile validation. Include the production origin `https://askaechora.vercel.app` and only the local/preview origins actually needed.
 - `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are read by the Edge Function from Supabase's injected environment. Never expose or paste the service-role key into frontend code, Git, or chat.
 - The browser's anon/publishable key and Turnstile site key are public client configuration; keep the Turnstile secret server-side.
 - Current per-visitor caps: create 3 per 10 minutes; next-post 30 per hour; respond 10 per hour; retrieve 10 per 10 minutes.
 - Current project-wide caps: create 60, next-post 600, respond 180, retrieve 300 per 10 minutes.
 - Turnstile is requested after repeated writes for thoughts/responses (create-post challenge threshold 2; respond threshold 4), and is required for every review submission. It is checked server-side for success, action, and hostname. The hard per-visitor caps still apply.
-- Rate limiting uses hashed browser tokens/action keys, not IP addresses. Global caps protect service capacity but can temporarily affect all visitors.
+- Cloudflare limits attempts using its client IP. PostgreSQL limits use hashed browser tokens and action keys. The global cap applies to work admitted after input, verification, and visitor-limit checks, and can temporarily affect all visitors.
 - Expired rate-limit rows are pruned during API requests in bounded batches. Hourly `pg_cron` cleanup is optional; do not use `CASCADE` or broad privilege changes to make the optional schedule work.
 - Reviews publish immediately after the same Cloudflare Turnstile protection used for abuse control. Operators can still mark a published review as `rejected` later if a takedown is necessary.
 - User-generated text is inserted into DOM text nodes. Preserve this pattern.

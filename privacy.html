@@ -59,7 +59,7 @@
 <li>
 <strong>Service and analytics data:</strong> The site is hosted on Vercel, uses Supabase for its API and database, and includes Vercel Analytics. These providers may process technical request or usage information under their own configurations and terms. Their exact retention periods, processing locations, and logging settings are not specified by this repository and must be confirmed by the operator before publication.</li>
 </ul>
-<p>The Echora API does not use IP addresses for its application rate limits. This does <strong>not</strong> mean hosting, database, analytics, verification, or network providers never process IP addresses or other technical metadata.</p>
+<p>Cloudflare uses client IP addresses to limit API requests at the entry point. Echora does not store raw client IP addresses in its application database. This does <strong>not</strong> mean hosting, database, analytics, verification, or network providers never process IP addresses or other technical metadata.</p>
 <h2>How information is used</h2>
 <p>Information is used to provide posting, discovery, replies, retrieval, abuse prevention, service operation, and site analytics. The browser sends requests to a Supabase Edge Function; it does not query the private application tables directly.</p>
 <h2>Visibility and confidentiality</h2>

@@ -22,7 +22,7 @@ Echora lets visitors leave a thought, discover and respond to other thoughts, an
 - **Verification data:** If repeated posting or replying triggers Cloudflare Turnstile, your browser loads its verification service and sends the verification response to the Echora API. Cloudflare may process technical information as part of that service.
 - **Service and analytics data:** The site is hosted on Vercel, uses Supabase for its API and database, and includes Vercel Analytics. These providers may process technical request or usage information under their own configurations and terms. Their exact retention periods, processing locations, and logging settings are not specified by this repository and must be confirmed by the operator before publication.
 
-The Echora API does not use IP addresses for its application rate limits. This does **not** mean hosting, database, analytics, verification, or network providers never process IP addresses or other technical metadata.
+Cloudflare uses client IP addresses to limit API requests at the entry point. Echora does not store raw client IP addresses in its application database. This does **not** mean hosting, database, analytics, verification, or network providers never process IP addresses or other technical metadata.
 
 ## How information is used
 

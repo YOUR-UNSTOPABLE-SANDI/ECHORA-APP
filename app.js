@@ -109,7 +109,7 @@
       throw localizedError("error.supabaseMissing");
     }
 
-    const response = await fetch(`${config.supabaseUrl}/functions/v1/echora-api`, {
+    const response = await fetch(config.apiUrl || `${config.supabaseUrl}/functions/v1/echora-api`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
