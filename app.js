@@ -569,7 +569,7 @@
   if (!config.supabaseUrl || !config.supabaseAnonKey) {
     setupNotices.push("setup.supabase");
   }
-  if (!config.apiUrl) {
+  if (typeof config.apiUrl !== "string" || !config.apiUrl.trim()) {
     setupNotices.push("setup.api");
   }
   if (!config.turnstileSiteKey) {

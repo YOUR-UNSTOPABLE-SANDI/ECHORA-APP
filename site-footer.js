@@ -329,8 +329,12 @@
   }
 
   let reviewLoadInFlight = false;
+  let reviewRefreshQueued = false;
   async function loadPublishedReviews() {
-    if (reviewLoadInFlight) return;
+    if (reviewLoadInFlight) {
+      reviewRefreshQueued = true;
+      return;
+    }
     reviewLoadInFlight = true;
     setReviewFeedState("loading");
     try {
@@ -402,6 +406,10 @@
       setReviewFeedState("error");
     } finally {
       reviewLoadInFlight = false;
+      if (reviewRefreshQueued) {
+        reviewRefreshQueued = false;
+        await loadPublishedReviews();
+      }
     }
   }
 
