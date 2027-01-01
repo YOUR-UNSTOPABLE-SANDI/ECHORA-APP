@@ -52,7 +52,8 @@ export default {
       }
       if (headers.has("Retry-After")) headers.set("Access-Control-Expose-Headers", "Retry-After");
       return new Response(response.body, { status: response.status, headers });
-    } catch {
+    } catch (cause) {
+      console.error("Echora ingress upstream request failed:", cause);
       return error(503, "Requests are temporarily unavailable. Please try again.");
     }
   },
