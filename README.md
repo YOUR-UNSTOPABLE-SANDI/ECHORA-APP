@@ -57,7 +57,9 @@ This is an initial implementation, not a complete production launch. Per-token l
 
    The Worker serves anonymous visitors. The function keeps `verify_jwt = false` and authenticates the Worker with its server secret. Database tables remain inaccessible directly to ordinary API roles. Supabase provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` to Edge Functions. Never put the service-role key in the frontend.
 
-9. Verify the review backend after applying the final migrations and redeploying the function:
+   Set `apiUrl` in `config.js` to the deployed Cloudflare Worker URL ending in `/functions/v1/echora-api`. The browser must use the Worker rather than calling the protected Edge Function directly. See [ingress/DEPLOY.md](./ingress/DEPLOY.md) for the Worker deployment and secret setup.
+
+8. Verify the review backend after applying the final migrations and redeploying the function:
 
    ```powershell
    npx supabase db push --remote
@@ -75,9 +77,9 @@ This is an initial implementation, not a complete production launch. Per-token l
    where id = 'REVIEW_UUID';
    ```
 
-8. Serve the repository root with a local static web server (for example, VS Code Live Server) and open the resulting local URL. Make sure its origin matches `APP_ORIGINS`.
+9. Serve the repository root with a local static web server (for example, VS Code Live Server) and open the resulting local URL. Make sure its origin matches `APP_ORIGINS`.
 
-The site stays in setup mode until `config.js` contains valid Supabase settings. The URL and anon key are public client configuration; never put the service-role key in this file.
+The site stays in setup mode until `config.js` contains valid Supabase settings and the deployed Worker URL in `apiUrl`. The Supabase URL, anon key, and Worker URL are public client configuration; never put the service-role key in this file.
 
 ## Privacy notes
 

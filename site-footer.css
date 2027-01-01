@@ -88,6 +88,9 @@
 .footer-review-stars { color: #e7a9ba; letter-spacing: .16em; }
 .footer-review-card p { margin: .6rem 0 0; color: rgba(247, 228, 233, .82); font-size: .86rem; line-height: 1.5; }
 .footer-review-empty { margin: 1rem 0 0; color: rgba(247, 228, 233, .66); font-size: .86rem; }
+.footer-review-empty[data-state="error"] { color: #ffb5c7; }
+.footer-review-retry { margin: .75rem auto 0; }
+.footer-review-retry[hidden] { display: none; }
 .footer-review-controls { display: flex; justify-content: flex-end; gap: .5rem; margin-top: 1rem; }
 .footer-review-button { width: 2.35rem; height: 2.35rem; border: 1px solid rgba(231, 169, 186, .28); border-radius: 50%; background: rgba(231, 169, 186, .08); color: #f7e4e9; cursor: pointer; }
 .footer-review-button:disabled { opacity: .38; cursor: not-allowed; }

@@ -59,6 +59,10 @@
   };
   const disallowedControls = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/;
 
+  function isRecord(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
   function setStatus(element, message, state, values) {
     if (i18n.has(message)) {
       element.dataset.i18n = message;
@@ -104,34 +108,130 @@
     return token;
   }
 
+  async function postApiAction(action, data) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(config.apiUrl, {
+        method: "POST",
+        credentials: "omit",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: config.supabaseAnonKey,
+        },
+        body: JSON.stringify({ action, ...data }),
+        signal: controller.signal,
+      });
+
+      if (response.status >= 500) {
+        return { response, result: null };
+      }
+
+      try {
+        return { response, result: await response.json() };
+      } catch (error) {
+        console.error("Echora API returned invalid JSON:", { action, status: response.status, error });
+        throw localizedError("error.unreadable");
+      }
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+
   async function callApi(action, data) {
     if (!config.supabaseUrl || !config.supabaseAnonKey) {
       throw localizedError("error.supabaseMissing");
     }
+    if (typeof config.apiUrl !== "string" || !config.apiUrl.trim()) {
+      throw localizedError("error.apiMissing");
+    }
 
-    const response = await fetch(config.apiUrl || `${config.supabaseUrl}/functions/v1/echora-api`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: config.supabaseAnonKey,
-      },
-      body: JSON.stringify({ action, ...data }),
-    });
-
+    const retryable = action === "next-post";
+    let response;
     let result;
-    try {
-      result = await response.json();
-    } catch {
-      throw localizedError("error.unreadable");
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const apiResult = await postApiAction(action, data);
+        response = apiResult.response;
+        result = apiResult.result;
+      } catch (error) {
+        if (error && error.translationKey) throw error;
+        const category = error && error.name === "AbortError" ? "timeout" : "network";
+        console.error("Echora API transport failure:", { action, attempt: attempt + 1, category });
+        if (retryable && attempt === 0) {
+          await new Promise((resolve) => window.setTimeout(resolve, 250));
+          continue;
+        }
+        throw localizedError("error.network");
+      }
+
+      if (retryable && response.status >= 500 && attempt === 0) {
+        console.error("Echora API returned a transient server error:", { action, status: response.status });
+        await new Promise((resolve) => window.setTimeout(resolve, 250));
+        continue;
+      }
+      break;
     }
 
     if (!response.ok) {
-      const error = new Error(result.error || "Something went wrong. Please try again.");
-      error.captchaRequired = result.captchaRequired === true;
-      throw error;
+      console.error("Echora API request failed:", { action, status: response.status });
+      if (response.status >= 500) {
+        throw localizedError("error.unavailable");
+      }
+      const apiError = new Error(
+        isRecord(result) && typeof result.error === "string"
+          ? result.error
+          : translate("error.generic"),
+      );
+      apiError.captchaRequired = isRecord(result) && result.captchaRequired === true;
+      throw apiError;
+    }
+    if (!isRecord(result)) {
+      console.error("Echora API returned an unexpected response shape:", { action });
+      throw localizedError("error.unreadable");
     }
 
     return result;
+  }
+
+  function normalizeThoughtBatch(result) {
+    const posts = Array.isArray(result.posts)
+      ? result.posts
+      : isRecord(result.post)
+        ? [result.post]
+        : null;
+    if (
+      !posts ||
+      posts.length > 5 ||
+      !posts.every((post) =>
+        isRecord(post) &&
+        typeof post.id === "string" &&
+        typeof post.content === "string"
+      )
+    ) {
+      return null;
+    }
+    return posts;
+  }
+
+  function normalizeRetrievedResult(result) {
+    if (
+      !isRecord(result.post) ||
+      typeof result.post.id !== "string" ||
+      typeof result.post.content !== "string"
+    ) {
+      return null;
+    }
+    const responses = result.responses === undefined ? [] : result.responses;
+    if (
+      !Array.isArray(responses) ||
+      !responses.every((response) =>
+        isRecord(response) && typeof response.content === "string"
+      )
+    ) {
+      return null;
+    }
+    return { post: result.post, responses };
   }
 
   function loadTurnstile() {
@@ -469,6 +569,9 @@
   if (!config.supabaseUrl || !config.supabaseAnonKey) {
     setupNotices.push("setup.supabase");
   }
+  if (!config.apiUrl) {
+    setupNotices.push("setup.api");
+  }
   if (!config.turnstileSiteKey) {
     setupNotices.push("setup.turnstile");
   }
@@ -616,6 +719,9 @@
       }
       requestSubmitted = true;
       const result = await callApi("create-post", requestData);
+      if (typeof result.accessCode !== "string" || typeof result.postId !== "string") {
+        throw localizedError("error.unreadable");
+      }
       accessCode.textContent = result.accessCode;
       copyCode.classList.remove("is-copied");
       copyCode.dataset.i18n = "compose.copyButton";
@@ -667,10 +773,11 @@
         visitorToken: getVisitorToken(),
         excludedPostIds: Array.from(seenPostIds).slice(-300),
       });
-      if (!Array.isArray(result.posts) || result.posts.length > 5) {
+      const posts = normalizeThoughtBatch(result);
+      if (!posts) {
         throw localizedError("error.unreadable");
       }
-      if (result.posts.length === 0) {
+      if (posts.length === 0) {
         setStatus(
           responseStatus,
           seenPostIds.size > 0 ? "status.noMoreThoughts" : "status.noThoughts",
@@ -679,8 +786,8 @@
         return;
       }
 
-      renderThoughts(result.posts);
-      result.posts.forEach((post) => seenPostIds.add(post.id));
+      renderThoughts(posts);
+      posts.forEach((post) => seenPostIds.add(post.id));
       findPost.hidden = true;
       drawPosts.hidden = false;
       setStatus(responseStatus, "status.batchFound");
@@ -767,20 +874,24 @@
         accessCode: retrieveCode.value.trim(),
         visitorToken: getVisitorToken(),
       });
-      retrievedPost.textContent = result.post.content;
-      if (retrievedPostTime) {
-        applyTimeElement(retrievedPostTime, result.post.created_at, result.post.id);
+      const retrieved = normalizeRetrievedResult(result);
+      if (!retrieved) {
+        throw localizedError("error.unreadable");
       }
-      emptyResponses.hidden = result.responses.length !== 0;
+      retrievedPost.textContent = retrieved.post.content;
+      if (retrievedPostTime) {
+        applyTimeElement(retrievedPostTime, retrieved.post.created_at, retrieved.post.id);
+      }
+      emptyResponses.hidden = retrieved.responses.length !== 0;
 
-      result.responses.forEach((response, index) => {
+      retrieved.responses.forEach((response, index) => {
         const item = document.createElement("li");
         const body = document.createElement("p");
         body.className = "response-body";
         body.textContent = response.content;
         const meta = document.createElement("div");
         meta.className = "response-meta";
-        meta.append(createTimeElement(response.created_at, `${result.post.id}:${index}`));
+        meta.append(createTimeElement(response.created_at, `${retrieved.post.id}:${index}`));
         item.append(body, meta);
         responseList.append(item);
       });

@@ -15,6 +15,15 @@
   const labels = { en: "EN", fr: "FR", es: "ES", ja: "JA", zh: "中文" };
   const locale = () => locales.includes(localStorage.getItem("echora.language")) ? localStorage.getItem("echora.language") : "en";
   const text = (key) => (copy[locale()] && copy[locale()][key]) || copy.en[key];
+  const reviewFeedCopy = {
+    en: { loading: "Loading public reviews…", unavailable: "Reviews are temporarily unavailable.", retry: "Retry reviews" },
+    fr: { loading: "Chargement des avis publics…", unavailable: "Les avis sont temporairement indisponibles.", retry: "Réessayer" },
+    es: { loading: "Cargando reseñas públicas…", unavailable: "Las reseñas no están disponibles temporalmente.", retry: "Reintentar" },
+    ja: { loading: "公開レビューを読み込んでいます…", unavailable: "レビューは一時的に利用できません。", retry: "再試行" },
+    zh: { loading: "正在加载公开评价…", unavailable: "评价暂时无法显示。", retry: "重试" }
+  };
+  const reviewFeedText = (key) => reviewFeedCopy[locale()][key] || reviewFeedCopy.en[key];
+  const isRecord = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
   const apiConfig = window.ECHORA_CONFIG || {};
   const icon = (name) => ({
     mail: '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
@@ -121,16 +130,66 @@
     if (wordCount < 1 || wordCount > 50) { status.textContent = text("reviewRange"); return; }
     if (!reviewCaptchaToken) { status.textContent = text("captcha"); return; }
     try {
-      const response = await fetch(apiConfig.apiUrl || `${apiConfig.supabaseUrl}/functions/v1/echora-api`, { method: "POST", headers: { "Content-Type": "application/json", apikey: apiConfig.supabaseAnonKey }, body: JSON.stringify({ action: "submit-review", visitorToken: getReviewVisitorToken(), content, stars: Number(data.get("stars")), captchaToken: reviewCaptchaToken }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "The review could not be published.");
+      if (typeof apiConfig.apiUrl !== "string" || !apiConfig.apiUrl.trim() || !apiConfig.supabaseAnonKey) {
+        throw new Error(reviewFeedText("unavailable"));
+      }
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 8000);
+      let response;
+      let result;
+      try {
+        response = await fetch(apiConfig.apiUrl, {
+          method: "POST",
+          credentials: "omit",
+          headers: { "Content-Type": "application/json", apikey: apiConfig.supabaseAnonKey },
+          body: JSON.stringify({
+            action: "submit-review",
+            visitorToken: getReviewVisitorToken(),
+            content,
+            stars: Number(data.get("stars")),
+            captchaToken: reviewCaptchaToken,
+          }),
+          signal: controller.signal,
+        });
+        result = await response.json();
+      } catch (error) {
+        const category = error && error.name === "AbortError"
+          ? "timeout"
+          : error instanceof SyntaxError
+            ? "invalid-json"
+            : "network";
+        console.error("Echora review submission failed:", {
+          category,
+          status: response ? response.status : undefined,
+        });
+        throw new Error(reviewFeedText("unavailable"));
+      } finally {
+        window.clearTimeout(timeout);
+      }
+      if (!response.ok) {
+        console.error("Echora review submission was rejected:", { status: response.status });
+        throw new Error(isRecord(result) && typeof result.error === "string"
+          ? result.error
+          : reviewFeedText("unavailable"));
+      }
+      if (
+        !isRecord(result) ||
+        !isRecord(result.review) ||
+        typeof result.review.id !== "string" ||
+        result.review.status !== "published"
+      ) {
+        console.error("Echora review submission returned an unexpected response shape.");
+        throw new Error(reviewFeedText("unavailable"));
+      }
       status.textContent = result.message || "Your review was published.";
       event.currentTarget.reset();
       reviewWordCount.textContent = `0 / 50 ${text("reviewWords")}`;
       resetReviewCaptcha();
       await loadPublishedReviews();
       reviewDialog.close();
-    } catch (error) { status.textContent = error.message; }
+    } catch (error) {
+      status.textContent = error.message || reviewFeedText("unavailable");
+    }
   });
 
   const languageButton = footer.querySelector("[data-footer-language]");
@@ -140,7 +199,10 @@
   document.addEventListener("echora:languagechange", () => { if (languageButton) languageButton.textContent = labels[locale()]; });
   function updateLocalCopy() {
     document.querySelectorAll("[data-footer-local]").forEach((element) => { const key = element.dataset.footerLocal; if (key === "socialIntro") element.textContent = text("socialIntro") || "Only published destinations are shown here. Social profiles will be added when official accounts exist."; else element.textContent = text(key); });
-    const empty = document.querySelector("[data-review-empty]"); if (empty && !empty.hidden) empty.textContent = text("noReviews");
+    const empty = document.querySelector("[data-review-empty]");
+    if (empty && !empty.hidden && empty.dataset.state) setReviewFeedState(empty.dataset.state);
+    const retry = document.querySelector(".footer-review-retry");
+    if (retry && !retry.hidden) retry.textContent = reviewFeedText("retry");
     const previousButton = document.querySelector("[data-review-prev]"); const nextButton = document.querySelector("[data-review-next]");
     if (previousButton) previousButton.setAttribute("aria-label", text("previous"));
     if (nextButton) nextButton.setAttribute("aria-label", text("next"));
@@ -162,18 +224,45 @@
   let reviewIndex = 0;
   let reviewCount = 0;
   const engagement = document.querySelector(".footer-engagement");
-  function visibleReviews() { return window.innerWidth <= 760 ? 2 : 4; }
+  const reviewEmpty = engagement.querySelector("[data-review-empty]");
+  const reviewRetry = document.createElement("button");
+  reviewRetry.className = "footer-engagement-cta footer-review-retry";
+  reviewRetry.type = "button";
+  reviewRetry.hidden = true;
+  reviewRetry.addEventListener("click", loadPublishedReviews);
+  reviewEmpty.setAttribute("role", "status");
+  reviewEmpty.setAttribute("aria-live", "polite");
+  reviewEmpty.after(reviewRetry);
+
+  function setReviewFeedState(state) {
+    reviewEmpty.dataset.state = state;
+    reviewEmpty.hidden = state === "loaded";
+    reviewRetry.hidden = state !== "error";
+    reviewRetry.disabled = state === "loading";
+    if (state === "loading") {
+      reviewEmpty.textContent = reviewFeedText("loading");
+    } else if (state === "empty") {
+      reviewEmpty.textContent = text("noReviews");
+    } else if (state === "error") {
+      reviewEmpty.textContent = reviewFeedText("unavailable");
+      reviewRetry.textContent = reviewFeedText("retry");
+    }
+  }
+
+  function visibleReviews() { return window.innerWidth <= 960 ? 2 : 4; }
   function moveReviews(direction) {
     const track = engagement && engagement.querySelector("[data-review-track]");
     if (!track) return;
     const maxIndex = Math.max(0, reviewCount - visibleReviews());
     reviewIndex = Math.min(maxIndex, Math.max(0, reviewIndex + direction));
-    track.style.transform = `translateX(-${reviewIndex * (100 / visibleReviews())}%)`;
+    const activeCard = track.children[reviewIndex];
+    track.style.transform = `translateX(-${activeCard ? activeCard.offsetLeft : 0}px)`;
     engagement.querySelector("[data-review-prev]").disabled = reviewIndex === 0;
     engagement.querySelector("[data-review-next]").disabled = reviewIndex >= maxIndex;
   }
   engagement.querySelector("[data-review-prev]").addEventListener("click", () => moveReviews(-1));
   engagement.querySelector("[data-review-next]").addEventListener("click", () => moveReviews(1));
+  window.addEventListener("resize", () => moveReviews(0), { passive: true });
   function reviewAge(value) {
     const date = Date.parse(value || "");
     if (Number.isNaN(date)) return "Recently";
@@ -185,11 +274,46 @@
     return weeks === 1 ? "1 week ago" : `${weeks} weeks ago`;
   }
   function renderReviews(reviews) {
-    const track = engagement.querySelector("[data-review-track]"); const empty = engagement.querySelector("[data-review-empty]");
-    track.innerHTML = "";
-    const clean = (reviews || []).filter((review) => typeof review.content === "string" && review.content.trim()).map((review) => ({ text: review.content.trim().split(/\s+/).slice(0, 50).join(" "), stars: Math.min(5, Math.max(1, Number(review.stars) || 5)), name: typeof review.display_name === "string" && review.display_name.trim() ? review.display_name.trim() : "Anonymous", age: reviewAge(review.published_at) }));
+    const track = engagement.querySelector("[data-review-track]");
+    if (!Array.isArray(reviews)) {
+      console.error("Echora review response did not contain a review array.");
+      setReviewFeedState("error");
+      return;
+    }
+    track.replaceChildren();
+    const validReviews = reviews.filter((review) =>
+      review &&
+      typeof review === "object" &&
+      typeof review.content === "string" &&
+      review.content.trim()
+    );
+    if (reviews.length > 0 && validReviews.length === 0) {
+      console.error("Echora review response contained no valid review records.");
+      reviewCount = 0;
+      reviewIndex = 0;
+      moveReviews(0);
+      setReviewFeedState("error");
+      return;
+    }
+    if (validReviews.length !== reviews.length) {
+      console.warn("Echora review response contained invalid records:", {
+        invalidCount: reviews.length - validReviews.length,
+      });
+    }
+    const clean = validReviews.map((review) => ({
+      text: review.content.trim().split(/\s+/).slice(0, 50).join(" "),
+      stars: Math.min(5, Math.max(1, Number(review.stars) || 5)),
+      name: typeof review.display_name === "string" && review.display_name.trim()
+        ? review.display_name.trim()
+        : "Anonymous",
+      age: reviewAge(review.published_at || review.created_at),
+    }));
     clean.forEach((review) => { const card = document.createElement("article"); card.className = "footer-review-card"; card.innerHTML = `<div class="footer-review-card-head"><div class="footer-review-avatar" aria-hidden="true">${icon("about")}</div><div class="footer-review-author"><strong></strong><small></small></div><div class="footer-review-stars" aria-label="${review.stars} out of 5 stars">${"★".repeat(review.stars)}${"☆".repeat(5 - review.stars)}</div></div><div class="footer-review-quote" aria-hidden="true">“</div><p></p>`; card.querySelector("strong").textContent = review.name; card.querySelector("small").textContent = review.age; card.querySelector("p").textContent = review.text; track.append(card); });
-    reviewCount = clean.length; reviewIndex = 0; track.style.transform = "translateX(0)"; empty.hidden = clean.length > 0; moveReviews(0);
+    reviewCount = clean.length;
+    reviewIndex = 0;
+    track.style.transform = "translateX(0)";
+    setReviewFeedState(clean.length > 0 ? "loaded" : "empty");
+    moveReviews(0);
   }
 
   function getReviewVisitorToken() {
@@ -204,23 +328,84 @@
     return token;
   }
 
+  let reviewLoadInFlight = false;
   async function loadPublishedReviews() {
-    if (!apiConfig.supabaseUrl || !apiConfig.supabaseAnonKey) return;
+    if (reviewLoadInFlight) return;
+    reviewLoadInFlight = true;
+    setReviewFeedState("loading");
     try {
-      const response = await fetch(apiConfig.apiUrl || `${apiConfig.supabaseUrl}/functions/v1/echora-api`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: apiConfig.supabaseAnonKey },
-        body: JSON.stringify({ action: "list-reviews", visitorToken: getReviewVisitorToken(), limit: 50, offset: 0 }),
-      });
-      if (!response.ok) return;
-      const result = await response.json();
-      if (Array.isArray(result.reviews)) renderReviews(result.reviews);
-    } catch {
-      // The honest empty state remains visible when the review API is unavailable.
+      if (
+        typeof apiConfig.apiUrl !== "string" ||
+        !apiConfig.apiUrl.trim() ||
+        !apiConfig.supabaseAnonKey
+      ) {
+        throw new Error("The configured API endpoint is unavailable.");
+      }
+
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => controller.abort(), 8000);
+        let response;
+        let result;
+        try {
+          response = await fetch(apiConfig.apiUrl, {
+            method: "POST",
+            credentials: "omit",
+            headers: { "Content-Type": "application/json", apikey: apiConfig.supabaseAnonKey },
+            body: JSON.stringify({
+              action: "list-reviews",
+              visitorToken: getReviewVisitorToken(),
+              limit: 50,
+              offset: 0,
+            }),
+            signal: controller.signal,
+          });
+          if (response.ok) {
+            result = await response.json();
+          }
+        } catch (error) {
+          const category = error && error.name === "AbortError"
+            ? "timeout"
+            : error instanceof SyntaxError
+              ? "invalid-json"
+              : "network";
+          console.error("Echora public review request failed:", { attempt: attempt + 1, category });
+          if (attempt === 0 && category !== "invalid-json") {
+            await new Promise((resolve) => window.setTimeout(resolve, 250));
+            continue;
+          }
+          throw error;
+        } finally {
+          window.clearTimeout(timeout);
+        }
+
+        if (response.status >= 500 && attempt === 0) {
+          console.error("Echora public review API returned a transient server error:", {
+            status: response.status,
+          });
+          await new Promise((resolve) => window.setTimeout(resolve, 250));
+          continue;
+        }
+        if (!response.ok) {
+          console.error("Echora public review API request failed:", { status: response.status });
+          throw new Error(`Review API returned HTTP ${response.status}.`);
+        }
+
+        if (!result || typeof result !== "object" || !Array.isArray(result.reviews)) {
+          throw new Error("Review API returned an unexpected response shape.");
+        }
+        renderReviews(result.reviews);
+        return;
+      }
+    } catch (error) {
+      console.error("Echora public review feed unavailable:", error);
+      setReviewFeedState("error");
+    } finally {
+      reviewLoadInFlight = false;
     }
   }
 
-  window.EchoraReviews = { render: renderReviews };
-  renderReviews([]);
+  window.EchoraReviews = { render: renderReviews, load: loadPublishedReviews };
+  setReviewFeedState("loading");
   loadPublishedReviews();
 })();
