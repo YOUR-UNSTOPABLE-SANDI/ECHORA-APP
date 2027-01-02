@@ -328,10 +328,27 @@
     return token;
   }
 
-  let reviewLoadInFlight = false;
-  async function loadPublishedReviews() {
-    if (reviewLoadInFlight) return;
-    reviewLoadInFlight = true;
+  let reviewLoadPromise = null;
+  let reviewRefreshQueued = false;
+  function loadPublishedReviews() {
+    if (reviewLoadPromise) {
+      reviewRefreshQueued = true;
+      return reviewLoadPromise;
+    }
+
+    reviewLoadPromise = (async () => {
+      do {
+        reviewRefreshQueued = false;
+        await loadPublishedReviewsOnce();
+      } while (reviewRefreshQueued);
+    })().finally(() => {
+      reviewLoadPromise = null;
+      if (reviewRefreshQueued) return loadPublishedReviews();
+    });
+    return reviewLoadPromise;
+  }
+
+  async function loadPublishedReviewsOnce() {
     setReviewFeedState("loading");
     try {
       if (
@@ -400,8 +417,6 @@
     } catch (error) {
       console.error("Echora public review feed unavailable:", error);
       setReviewFeedState("error");
-    } finally {
-      reviewLoadInFlight = false;
     }
   }
 
