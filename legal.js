@@ -116,7 +116,7 @@
         {
           heading: "Important limitations",
           paragraphs: [
-            "Echora is not a crisis, counseling, medical, or emergency-response service and is not continuously monitored. The current website has no in-product report button, moderation queue, or self-service content deletion.",
+            "Echora is not a crisis, counseling, medical, or emergency-response service and is not continuously monitored. Visitors cannot submit in-product reports or delete their own content; the private moderator dashboard is an operator takedown tool, not a public report queue.",
           ],
         },
       ],
@@ -128,7 +128,7 @@
         {
           heading: "Current application capabilities",
           paragraphs: [
-            "The current Ask A Echora website has no in-product reporting button, moderation queue, user blocking, or self-service deletion. This protocol outlines operational handling standards and does not imply continuous monitoring or automated moderation.",
+            "The current Ask A Echora website has no public reporting button, moderation queue, user blocking, or self-service deletion. A private operator dashboard can delete thoughts, replies, and reviews. This protocol does not imply continuous monitoring or automated moderation.",
           ],
         },
         {

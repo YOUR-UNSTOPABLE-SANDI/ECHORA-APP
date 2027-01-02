@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#1b0b14">
+    <title>Moderator sign in — Ask A Echora</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/moderator.css">
+    <script src="/config.js"></script>
+    <script src="/moderator-auth.js" defer></script>
+  </head>
+  <body>
+    <main class="moderator-shell">
+      <a class="moderator-brand" href="/" aria-label="Ask A Echora home">ASK A ECHORA<span>.</span></a>
+      <section class="moderator-card" aria-labelledby="moderator-title">
+        <p class="moderator-eyebrow">Restricted access</p>
+        <h1 id="moderator-title">Moderator sign in</h1>
+        <p class="moderator-intro">Verify your email, password, human check, and one-time email code to continue.</p>
+
+        <form id="moderator-password-form" class="moderator-form">
+          <label for="moderator-email">Email</label>
+          <input id="moderator-email" name="email" type="email" value="sandi_bros1234@kyun.lol" autocomplete="username" maxlength="254" required>
+          <label for="moderator-password">Special password</label>
+          <input id="moderator-password" name="password" type="password" autocomplete="current-password" maxlength="1024" required>
+          <div id="moderator-turnstile" class="moderator-turnstile" aria-label="Human verification"></div>
+          <button class="moderator-button" type="submit">Send verification code</button>
+        </form>
+
+        <form id="moderator-code-form" class="moderator-form" hidden>
+          <p class="moderator-code-help">Enter the 8-digit code sent to your moderator email. It expires in 10 minutes.</p>
+          <label for="moderator-code">Email verification code</label>
+          <input id="moderator-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" minlength="8" maxlength="8" required>
+          <button class="moderator-button" type="submit">Verify and open moderation</button>
+          <button id="moderator-back" class="moderator-secondary-button" type="button">Back to sign in</button>
+        </form>
+
+        <p id="moderator-status" class="moderator-status" role="status" aria-live="polite"></p>
+        <p class="moderator-security-note">One-time codes are never displayed here or written to browser logs. Sign-in requires the configured verification email service.</p>
+      </section>
+      <a class="moderator-back-link" href="/">Return to Ask A Echora</a>
+    </main>
+  </body>
+</html>

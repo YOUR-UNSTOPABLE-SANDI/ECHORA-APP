@@ -1,10 +1,10 @@
 # Echora Safety and Content-Handling Protocol
 
-**Operator working draft — not a feature description or public response-time promise.** The current application has no in-product reporting, moderation queue, user blocking, or self-service deletion. This protocol is only operational guidance; it does not add those capabilities.
+**Operator working draft — not a public response-time promise.** The current application has no public in-product reporting, moderation queue, user blocking, or self-service deletion. A private moderator dashboard can delete thoughts, replies, and reviews; this protocol does not imply continuous monitoring.
 
 **Responsible operator:** [NAME / ROLE]
 
-**Monitored safety contact:** [EMAIL OR OTHER CHANNEL]
+**Safety contact:** sandi_bros1234@kyun.lol
 
 **Target review window:** [SET A REALISTIC WINDOW AND COVERAGE]
 

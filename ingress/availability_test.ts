@@ -84,6 +84,7 @@ Deno.test("Worker and Edge Function separate ingress attempts from admitted data
       assert.equal(init?.redirect, "error");
       assert.equal(request.headers.get("X-Echora-Ingress-Secret"), secret);
       assert.equal(request.headers.get("CF-Connecting-IP"), null);
+      assert.equal(request.headers.get("X-Echora-Client-IP"), "192.0.2.1");
       return await handler!(request);
     }
     const url = new URL(request.url);

@@ -45,6 +45,10 @@ const normalizeUserText = (value: unknown, maximum: number): string | null => {
     return null;
   }
 
+  if (action === "moderator-session") {
+    return json({ expiresInSeconds: 1800 }, 200, headers);
+  }
+
   const normalized = value.normalize("NFC").trim();
   if (normalized.length < 1 || Array.from(normalized).length > maximum) {
     return null;
@@ -143,6 +147,467 @@ const rateLimitedResponse = (retryAfterSeconds: number, headers: HeadersInit) =>
   );
 };
 
+const bytesToHex = (bytes: Uint8Array) =>
+  Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+
+const hexToBytes = (value: string) => {
+  if (!/^(?:[a-f0-9]{2})+$/i.test(value)) return null;
+  return Uint8Array.from(value.match(/.{2}/g) ?? [], (byte) => Number.parseInt(byte, 16));
+};
+
+const bytesEqual = (left: Uint8Array, right: Uint8Array) => {
+  if (left.length !== right.length) return false;
+  let difference = 0;
+  for (let index = 0; index < left.length; index += 1) {
+    difference |= left[index] ^ right[index];
+  }
+  return difference === 0;
+};
+
+const verifyModeratorPassword = async (password: string) => {
+  const encoded = Deno.env.get("MODERATOR_PASSWORD_HASH") ?? "";
+  const [algorithm, iterationText, saltText, hashText] = encoded.split("$");
+  const iterations = Number(iterationText);
+  const salt = hexToBytes(saltText ?? "");
+  const expected = hexToBytes(hashText ?? "");
+  if (
+    algorithm !== "pbkdf2-sha256" ||
+    !Number.isInteger(iterations) ||
+    iterations < 310_000 ||
+    iterations > 1_000_000 ||
+    !salt ||
+    salt.length < 16 ||
+    !expected ||
+    expected.length !== 32
+  ) {
+    return false;
+  }
+
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const derived = new Uint8Array(await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations },
+    key,
+    256,
+  ));
+  return bytesEqual(derived, expected);
+};
+
+const hashModeratorCode = async (challengeId: string, code: string) => {
+  const pepper = Deno.env.get("MODERATOR_OTP_PEPPER") ?? "";
+  if (pepper.length < 32) throw new Error("Moderator OTP pepper is not configured.");
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(pepper),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  return bytesToHex(new Uint8Array(await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(`${challengeId}:${code}`),
+  )));
+};
+
+const createModeratorCode = () => {
+  const range = 100_000_000;
+  const ceiling = Math.floor(0x1_0000_0000 / range) * range;
+  const value = new Uint32Array(1);
+  do {
+    crypto.getRandomValues(value);
+  } while (value[0] >= ceiling);
+  return String(value[0] % range).padStart(8, "0");
+};
+
+const createModeratorToken = () => bytesToHex(crypto.getRandomValues(new Uint8Array(32)));
+
+const verifyTurnstileToken = async (token: string, action: string, headers: HeadersInit) => {
+  if (!turnstileSecretKey) {
+    console.error("Turnstile secret is not configured.");
+    return json({ error: "Human verification is temporarily unavailable." }, 503, headers);
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
+  let response: Response;
+  try {
+    response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        secret: turnstileSecretKey,
+        response: token,
+        idempotency_key: crypto.randomUUID(),
+      }),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    console.error("Turnstile verification request failed:", error);
+    return json({ error: "Human verification is temporarily unavailable. Please try again." }, 503, headers);
+  } finally {
+    clearTimeout(timeout);
+  }
+
+  if (!response.ok) {
+    console.error("Turnstile verification returned HTTP", response.status);
+    return json({ error: "Human verification is temporarily unavailable. Please try again." }, 503, headers);
+  }
+
+  let verification: { success?: unknown; hostname?: unknown; action?: unknown };
+  try {
+    verification = await response.json();
+  } catch (error) {
+    console.error("Turnstile returned an invalid verification response:", error);
+    return json({ error: "Human verification is temporarily unavailable. Please try again." }, 503, headers);
+  }
+
+  if (
+    verification.success !== true ||
+    verification.action !== action ||
+    typeof verification.hostname !== "string" ||
+    !allowedHostnames.includes(verification.hostname)
+  ) {
+    return json({ error: "Human verification failed. Please complete it and try again." }, 403, headers);
+  }
+  return null;
+};
+
+const moderatorRateLimit = async (
+  supabase: ReturnType<typeof getSupabase>,
+  request: Request,
+  action: string,
+  maximum: number,
+  windowSeconds: number,
+  headers: HeadersInit,
+) => {
+  const clientIp = request.headers.get("X-Echora-Client-IP");
+  if (!clientIp || clientIp.length > 64) {
+    return json({ error: "Request must use the configured API entry point." }, 403, headers);
+  }
+  const limit = await consumeRateLimit(
+    supabase,
+    await hash(`moderator:${action}:${clientIp}`),
+    "moderator",
+    maximum,
+    windowSeconds,
+    null,
+    false,
+  );
+  if (!limit) {
+    return json({ error: "Requests are temporarily unavailable. Please try again." }, 503, headers);
+  }
+  return limit.allowed ? null : rateLimitedResponse(limit.retry_after_seconds, headers);
+};
+
+const authorizeModeratorSession = async (
+  supabase: ReturnType<typeof getSupabase>,
+  sessionToken: unknown,
+) => {
+  if (typeof sessionToken !== "string" || !/^[a-f0-9]{64}$/.test(sessionToken)) return false;
+  const tokenHash = await hash(sessionToken);
+  const now = new Date();
+  const { data, error } = await supabase
+    .from("moderator_sessions")
+    .select("token_hash")
+    .eq("token_hash", tokenHash)
+    .gt("expires_at", now.toISOString())
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return false;
+
+  const expiresAt = new Date(now.getTime() + 30 * 60 * 1000).toISOString();
+  const { error: updateError } = await supabase
+    .from("moderator_sessions")
+    .update({ expires_at: expiresAt })
+    .eq("token_hash", tokenHash);
+  if (updateError) throw updateError;
+  return tokenHash;
+};
+
+const sendModeratorCode = async (code: string) => {
+  const apiKey = Deno.env.get("RESEND_API_KEY");
+  const from = Deno.env.get("MODERATOR_FROM_EMAIL");
+  const to = Deno.env.get("MODERATOR_EMAIL");
+  if (!apiKey || !from || !to) {
+    throw new Error("Moderator email delivery is not configured.");
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [to],
+        subject: "Your Ask A Echora moderator sign-in code",
+        text: `Your one-time sign-in code is ${code}. It expires in 10 minutes and can be used once. If you did not request it, ignore this email.`,
+        html: `<p>Your one-time sign-in code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:6px">${code}</p><p>It expires in 10 minutes and can be used once. If you did not request it, ignore this email.</p>`,
+      }),
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      console.error("Moderator email provider returned HTTP", response.status);
+      throw new Error("Moderator email delivery failed.");
+    }
+  } finally {
+    clearTimeout(timeout);
+  }
+};
+
+const handleModeratorAction = async (
+  request: Request,
+  payload: Record<string, unknown>,
+  action: string,
+  supabase: ReturnType<typeof getSupabase>,
+  headers: HeadersInit,
+) => {
+  const knownActions = new Set([
+    "moderator-request-code",
+    "moderator-verify-code",
+    "moderator-list",
+    "moderator-delete",
+    "moderator-session",
+    "moderator-signout",
+  ]);
+  if (!knownActions.has(action)) {
+    return json({ error: "Unknown action." }, 400, headers);
+  }
+
+  if (action === "moderator-request-code") {
+    if (
+      typeof payload.email !== "string" ||
+      typeof payload.password !== "string" ||
+      payload.password.length < 1 ||
+      payload.password.length > 1024
+    ) {
+      return json({ error: "Enter the moderator email and password." }, 400, headers);
+    }
+    if (typeof payload.captchaToken !== "string" || payload.captchaToken.length < 1 || payload.captchaToken.length > 2048) {
+      return json(
+        { error: "Complete the human verification check.", captchaRequired: true },
+        428,
+        headers,
+      );
+    }
+    const captchaFailure = await verifyTurnstileToken(payload.captchaToken, action, headers);
+    if (captchaFailure) return captchaFailure;
+
+    const limited = await moderatorRateLimit(supabase, request, action, 5, 600, headers);
+    if (limited) return limited;
+
+    const expectedEmail = Deno.env.get("MODERATOR_EMAIL") ?? "";
+    const passwordValid = await verifyModeratorPassword(payload.password);
+    const emailValid = expectedEmail.length > 0 &&
+      payload.email.trim().toLowerCase() === expectedEmail.trim().toLowerCase();
+    if (!passwordValid || !emailValid) {
+      return json({ error: "The sign-in details could not be verified." }, 401, headers);
+    }
+
+    const otpPepper = Deno.env.get("MODERATOR_OTP_PEPPER") ?? "";
+    const resendKey = Deno.env.get("RESEND_API_KEY") ?? "";
+    const sender = Deno.env.get("MODERATOR_FROM_EMAIL") ?? "";
+    if (otpPepper.length < 32 || !resendKey || !sender) {
+      console.error("Moderator authentication or email delivery is not configured.");
+      return json({ error: "Moderator sign-in is temporarily unavailable." }, 503, headers);
+    }
+
+    const challengeId = crypto.randomUUID();
+    const code = createModeratorCode();
+    const codeHash = await hashModeratorCode(challengeId, code);
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    const { error: deleteExpiredError } = await supabase
+      .from("moderator_auth_challenges")
+      .delete()
+      .lt("expires_at", new Date().toISOString());
+    if (deleteExpiredError) throw deleteExpiredError;
+    const { error: deleteExpiredSessionsError } = await supabase
+      .from("moderator_sessions")
+      .delete()
+      .lt("expires_at", new Date().toISOString());
+    if (deleteExpiredSessionsError) throw deleteExpiredSessionsError;
+
+    const { error: insertError } = await supabase
+      .from("moderator_auth_challenges")
+      .insert({ id: challengeId, code_hash: codeHash, expires_at: expiresAt });
+    if (insertError) throw insertError;
+
+    try {
+      await sendModeratorCode(code);
+    } catch (error) {
+      await supabase.from("moderator_auth_challenges").delete().eq("id", challengeId);
+      console.error("Moderator one-time code delivery failed.");
+      throw error;
+    }
+    return json({ challengeId, expiresInSeconds: 600 }, 202, headers);
+  }
+
+  if (action === "moderator-verify-code") {
+    const limited = await moderatorRateLimit(supabase, request, action, 10, 600, headers);
+    if (limited) return limited;
+    if (!validUuid(payload.challengeId) || typeof payload.code !== "string" || !/^\d{8}$/.test(payload.code)) {
+      return json({ error: "The verification code is invalid or expired." }, 401, headers);
+    }
+    const codeHash = await hashModeratorCode(payload.challengeId, payload.code);
+    const { data, error } = await supabase.rpc("consume_moderator_auth_code", {
+      p_challenge_id: payload.challengeId,
+      p_code_hash: codeHash,
+    });
+    if (error) throw error;
+    if (data !== true) {
+      return json({ error: "The verification code is invalid or expired." }, 401, headers);
+    }
+
+    const sessionToken = createModeratorToken();
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    const { error: sessionError } = await supabase
+      .from("moderator_sessions")
+      .insert({ token_hash: await hash(sessionToken), expires_at: expiresAt });
+    if (sessionError) throw sessionError;
+    return json({ sessionToken, expiresInSeconds: 1800 }, 200, headers);
+  }
+
+  const limited = await moderatorRateLimit(
+    supabase,
+    request,
+    action,
+    action === "moderator-delete" ? 30 : 120,
+    600,
+    headers,
+  );
+  if (limited) return limited;
+
+  const tokenHash = await authorizeModeratorSession(supabase, payload.sessionToken);
+  if (!tokenHash) return json({ error: "Your moderator session has expired. Sign in again." }, 401, headers);
+
+  if (action === "moderator-signout") {
+    const { error } = await supabase.from("moderator_sessions").delete().eq("token_hash", tokenHash);
+    if (error) throw error;
+    return json({ signedOut: true }, 200, headers);
+  }
+
+  if (action === "moderator-delete") {
+    const contentType = payload.contentType;
+    if (
+      !["thought", "response", "review"].includes(String(contentType)) ||
+      !validUuid(payload.id)
+    ) {
+      return json({ error: "Choose a valid item to delete." }, 400, headers);
+    }
+    const table = contentType === "thought"
+      ? "posts"
+      : contentType === "response"
+        ? "responses"
+        : "reviews";
+    const denied = await (async () => {
+      const { data: bucket, error } = await supabase.rpc("consume_rate_limit_v2", {
+        p_key_hash: await hash(`echora:moderator:delete:${tokenHash}`),
+        p_action: "moderator",
+        p_max_requests: 30,
+        p_window_seconds: 600,
+        p_challenge_after: null,
+        p_challenge_verified: false,
+      });
+      if (error || !bucket?.[0]) {
+        console.error("Moderator delete limiter failed:", error);
+        return json({ error: "Requests are temporarily unavailable. Please try again." }, 503, headers);
+      }
+      return bucket[0].allowed ? null : rateLimitedResponse(bucket[0].retry_after_seconds, headers);
+    })();
+    if (denied) return denied;
+    const { data, error } = await supabase.from(table).delete().eq("id", payload.id).select("id").maybeSingle();
+    if (error) throw error;
+    if (!data) return json({ error: "That item is no longer available." }, 404, headers);
+    return json({ deleted: true, contentType }, 200, headers);
+  }
+
+  if (action === "moderator-list") {
+    const kind = payload.kind;
+    const offset = payload.offset === undefined ? 0 : payload.offset;
+    const limit = payload.limit === undefined ? 20 : payload.limit;
+    if (
+      !["thoughts", "responses", "reviews"].includes(String(kind)) ||
+      typeof offset !== "number" || !Number.isInteger(offset) || offset < 0 ||
+      typeof limit !== "number" || !Number.isInteger(limit) || limit < 1 || limit > 50
+    ) {
+      return json({ error: "The moderation page parameters are invalid." }, 400, headers);
+    }
+
+    const [postCount, responseCount, reviewCount] = await Promise.all([
+      supabase.from("posts").select("id", { count: "exact", head: true }),
+      supabase.from("responses").select("id", { count: "exact", head: true }),
+      supabase.from("reviews").select("id", { count: "exact", head: true }),
+    ]);
+    const countErrors = [postCount.error, responseCount.error, reviewCount.error].filter(Boolean);
+    if (countErrors.length > 0) throw countErrors[0];
+
+    const rangeEnd = offset + limit - 1;
+    let items;
+    let count;
+    if (kind === "thoughts") {
+      const result = await supabase
+        .from("posts")
+        .select("id, content, created_at", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(offset, rangeEnd);
+      if (result.error) throw result.error;
+      items = result.data ?? [];
+      count = result.count ?? 0;
+    } else if (kind === "responses") {
+      const result = await supabase
+        .from("responses")
+        .select("id, post_id, content, created_at", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(offset, rangeEnd);
+      if (result.error) throw result.error;
+      const postIds = [...new Set((result.data ?? []).map((response) => response.post_id))];
+      const parentResult = postIds.length > 0
+        ? await supabase.from("posts").select("id, content").in("id", postIds)
+        : { data: [], error: null };
+      if (parentResult.error) throw parentResult.error;
+      const parentContent = new Map((parentResult.data ?? []).map((post) => [post.id, post.content]));
+      items = (result.data ?? []).map((response) => ({
+        ...response,
+        thoughtContent: parentContent.get(response.post_id) ?? "Original thought unavailable.",
+      }));
+      count = result.count ?? 0;
+    } else {
+      const result = await supabase
+        .from("reviews")
+        .select("id, display_name, content, stars, status, published_at, created_at", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .range(offset, rangeEnd);
+      if (result.error) throw result.error;
+      items = result.data ?? [];
+      count = result.count ?? 0;
+    }
+    return json({
+      kind,
+      offset,
+      limit,
+      count,
+      counts: {
+        thoughts: postCount.count ?? 0,
+        responses: responseCount.count ?? 0,
+        reviews: reviewCount.count ?? 0,
+      },
+      items,
+    }, 200, headers);
+  }
+
+  return json({ error: "Unknown action." }, 400, headers);
+};
+
 Deno.serve(async (request) => {
   const origin = request.headers.get("origin");
   const headers = headersFor(origin);
@@ -235,6 +700,9 @@ Deno.serve(async (request) => {
   try {
     const supabase = getSupabase();
     const action = typeof payload.action === "string" ? payload.action : "";
+    if (action.startsWith("moderator-")) {
+      return await handleModeratorAction(request, payload, action, supabase, headers);
+    }
     const policy = Object.hasOwn(rateLimitPolicies, action) ? rateLimitPolicies[action] : undefined;
     const globalPolicy = Object.hasOwn(globalRateLimitPolicies, action)
       ? globalRateLimitPolicies[action]

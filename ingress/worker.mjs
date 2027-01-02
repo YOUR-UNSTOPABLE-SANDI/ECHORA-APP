@@ -38,7 +38,10 @@ export default {
         return error(429, "You have made too many requests. Please try again later.", { retryAfterSeconds: 60 });
       }
 
-      const upstreamHeaders = new Headers({ [originHeader]: env.ECHORA_INGRESS_SECRET });
+      const upstreamHeaders = new Headers({
+        [originHeader]: env.ECHORA_INGRESS_SECRET,
+        "X-Echora-Client-IP": clientIp,
+      });
       for (const name of ["Content-Type", "Content-Length", "Origin", "apikey"]) {
         const value = request.headers.get(name);
         if (value !== null) upstreamHeaders.set(name, value);
