@@ -17,8 +17,9 @@ Echora is a small anonymous posting and response app. Visitors can leave a thoug
 - Cloudflare Turnstile is requested only after repeated writes (from the 3rd post per 10 minutes or 5th response per hour); hard per-token limits still apply. The Edge Function validates each single-use token and checks its action and hostname.
 - The Edge Function enforces a 16 KiB request-body limit, validates UTF-8 JSON, normalizes text to NFC, enforces Unicode character limits, and rejects unsupported control characters. User text is rendered with DOM `textContent` rather than interpreted as HTML.
 - Public reviews behave like thoughts: a successful Cloudflare Turnstile-protected submission is published immediately. Review text is limited to 50 words, ratings to 1–5 stars, and review submissions have their own rate limits. The status field remains available for future takedowns.
+- A private moderator sign-in page and content dashboard support deleting thoughts, replies, and reviews. Sign-in requires the configured email/password, Cloudflare Turnstile, and an emailed one-time code. The API stores only a keyed hash of the code and a hash of the session token; the browser receives neither the password verifier nor service-role credentials. A moderator session expires after 30 minutes without activity.
 
-This is an initial implementation, not a complete production launch. Per-token limits and challenge thresholds can be bypassed by clearing browser storage or changing browsers; global caps provide a shared service safety ceiling, not per-person enforcement. Abuse reporting, moderation, and production review still need to be added before public launch. Anonymous posting also does not guarantee that hosting or infrastructure providers process no technical metadata.
+This is an initial implementation, not a complete production launch. Per-token limits and challenge thresholds can be bypassed by clearing browser storage or changing browsers; global caps provide a shared service safety ceiling, not per-person enforcement. Moderation is an operator-only takedown tool, not a public report queue or promise of continuous review. Anonymous posting also does not guarantee that hosting or infrastructure providers process no technical metadata.
 
 ## Run locally
 
@@ -66,18 +67,17 @@ This is an initial implementation, not a complete production launch. Per-token l
    npx supabase functions deploy echora-api
    ```
 
-   New reviews publish immediately after Turnstile verification. If a published review later needs to be removed, use the Supabase SQL Editor:
+   New reviews publish immediately after Turnstile verification. Once moderator access is configured, remove a review or other content through the moderator dashboard.
 
-   ```sql
-   update public.reviews
-   set status = 'published',
-       published_at = coalesce(published_at, now()),
-       moderated_at = now(),
-       moderation_note = null
-   where id = 'REVIEW_UUID';
-   ```
+9. Configure moderator authentication only on the server:
 
-9. Serve the repository root with a local static web server (for example, VS Code Live Server) and open the resulting local URL. Make sure its origin matches `APP_ORIGINS`.
+   - Verify a sender address/domain in Resend and create a Cloudflare Turnstile widget for the site.
+   - Set `MODERATOR_EMAIL` to `sandi_bros1234@kyun.lol`, `MODERATOR_FROM_EMAIL` to the verified Resend sender, `RESEND_API_KEY`, and `MODERATOR_OTP_PEPPER` (at least 32 random characters) as Supabase function secrets.
+   - Generate `MODERATOR_PASSWORD_HASH` locally as `pbkdf2-sha256$310000$<32-hex-character-salt>$<64-hex-character-hash>` using PBKDF2-SHA256 with a unique random 16-byte salt and a 32-byte derived key. Do not send the password or hash in chat or commit either value.
+   - The previous step applies all migrations in filename order, including `20270102220000_moderator_auth.sql` and `20270102220100_moderator_rate_limits.sql`. After setting these secrets, redeploy the Edge Function and Worker. Set the Turnstile public site key in `config.js`; never put email-provider keys, password hashes, OTP peppers, ingress secrets, or the Supabase service-role key in frontend files.
+   - The sign-in page is `/moderator-login.html`; its HTML shell is publicly served, while every data read and deletion is protected by the server-side session. Do not treat hiding or redirecting the dashboard page as the authorization boundary.
+
+10. Serve the repository root with a local static web server (for example, VS Code Live Server) and open the resulting local URL. Make sure its origin matches `APP_ORIGINS`.
 
 The site stays in setup mode until `config.js` contains valid Supabase settings and the deployed Worker URL in `apiUrl`. The Supabase URL, anon key, and Worker URL are public client configuration; never put the service-role key in this file.
 
@@ -94,11 +94,11 @@ The site stays in setup mode until `config.js` contains valid Supabase settings 
 
 ## Policies and safety documents
 
-- [Privacy Policy](./PRIVACY_POLICY.md) — draft; complete operator/contact, age, retention, provider, and jurisdiction details before publishing.
+- [Privacy Policy](./PRIVACY_POLICY.md) — draft; complete operator, age, retention, provider, and jurisdiction details before publishing.
 - [Terms of Use](./TERMS_OF_USE.md) — draft; requires operator and jurisdiction review.
 - [User Guidelines](./USER_GUIDELINES.md) — expected visitor behavior and service limitations.
 - [Safety Protocol](./SAFETY_PROTOCOL.md) — operator working procedure, not an implemented reporting or moderation feature.
 
-The current site has no in-product report button, moderation queue, or self-service deletion. Publishing these documents alone does not add those features or create a staffed response process.
+The site has no public in-product report button or moderation queue, and visitors cannot delete their own content. The operator-only dashboard can delete thoughts, replies, and reviews. Neither the dashboard nor publishing these documents creates a staffed response process.
 
-The contact form intentionally opens the published security email and does not store messages in Supabase. A stored support inbox, report queue, operator dashboard, or automated moderation system is not part of this migration and should be designed separately before adding it.
+The contact form opens the published contact email and does not store messages in Supabase. A stored support inbox, public report queue, or automated moderation system is not part of this implementation.

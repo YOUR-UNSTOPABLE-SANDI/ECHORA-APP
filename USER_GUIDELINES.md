@@ -31,6 +31,6 @@ Do not spam, automate abusive activity, attempt to bypass rate limits or human v
 
 Echora is not a crisis, counseling, medical, or emergency-response service and is not continuously monitored. If there is immediate danger, contact local emergency services or a qualified crisis resource directly.
 
-The current website has no in-product report button, moderation queue, or self-service content deletion. Do not assume that content is reviewed or that an urgent report will be seen. The operator should publish a monitored contact method before inviting the public to use Echora: **[CONTACT EMAIL OR REPORTING CHANNEL]**.
+The current website has no public in-product report button or moderation queue, and visitors cannot delete their own content. The operator has a private dashboard for deleting thoughts, replies, and reviews, but it does not provide continuous monitoring or an urgent response service. For content concerns, email sandi_bros1234@kyun.lol.
 
 These guidelines describe expected behavior; they do not mean that Echora currently has automated moderation or guaranteed enforcement.

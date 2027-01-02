@@ -32,7 +32,6 @@
     faq: "drawer.info.faq",
     guide: "drawer.info.guide",
     contact: "drawer.info.contact",
-    moderator: "drawer.info.moderator",
   };
 
   function updateActiveNavigation(hash) {
@@ -376,10 +375,10 @@
         }, transitionDuration);
         return;
       }
-      if ((infoType === "contact" || infoType === "moderator") && window.EchoraLegal) {
+      if (infoType === "contact" && window.EchoraLegal) {
         closeMenu(false);
         window.setTimeout(function () {
-          window.EchoraLegal.openPolicy(infoType === "moderator" ? "safety" : "terms");
+          window.EchoraLegal.openPolicy("terms");
         }, transitionDuration);
         return;
       }

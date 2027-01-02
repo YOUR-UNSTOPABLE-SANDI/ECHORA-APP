@@ -6,7 +6,7 @@
 
 **Operator:** [LEGAL NAME OR ORGANIZATION]
 
-**Contact:** [CONTACT EMAIL OR POSTAL ADDRESS]
+**Contact:** sandi_bros1234@kyun.lol
 
 **Governing law / venue, if applicable:** [JURISDICTION — LEGAL REVIEW REQUIRED]
 
@@ -14,7 +14,7 @@
 
 Echora provides an anonymous thought-and-response experience. By using it, you agree to these terms and the [Privacy Policy](./PRIVACY_POLICY.md) and [User Guidelines](./USER_GUIDELINES.md). Do not use the service if you are not legally permitted to do so where you live. The operator must set and publish an appropriate minimum age before launch: **[MINIMUM AGE — LEGAL REVIEW REQUIRED]**.
 
-The current website does not provide user accounts, in-product reporting, or self-service editing or deletion. The operator does not promise that content is reviewed, that a report will receive an immediate response, or that the service will always be available.
+The current website does not provide user accounts, public in-product reporting, or self-service editing or deletion. An operator-only moderation dashboard permits deletion of thoughts, replies, and reviews. The operator does not promise continuous review, an immediate response to email, or that the service will always be available.
 
 ## Your content
 
@@ -40,7 +40,7 @@ See the [User Guidelines](./USER_GUIDELINES.md) for more detail.
 
 Echora is not an emergency, crisis-support, medical, legal, or counseling service. It is not continuously monitored. If someone may be in immediate danger, contact local emergency services or a qualified crisis resource; do not rely on Echora for urgent help.
 
-The operator may restrict access or remove content when reasonably necessary to protect visitors, the service, or comply with law, subject to applicable law and available operational controls. The current website does not include a moderation or reporting interface. To request review of doxxing or harmful content, use the published [Security contact](https://askaechora.vercel.app/.well-known/security.txt). The [Privacy Policy](./PRIVACY_POLICY.md) explains hosting, provider processing, and privacy request limits.
+The operator may restrict access or remove content when reasonably necessary to protect visitors, the service, or comply with law, subject to applicable law and available operational controls. The moderator dashboard is an operator tool, not a public report queue. To request review of doxxing or harmful content, email sandi_bros1234@kyun.lol. The [Privacy Policy](./PRIVACY_POLICY.md) explains hosting, provider processing, and privacy request limits.
 
 ## Disclaimers and liability
 
@@ -50,4 +50,4 @@ Any limitations of liability must be reviewed and completed for the applicable j
 
 ## Changes and contact
 
-The operator may update these terms. Material changes should be reflected at **https://askaechora.vercel.app/terms.html**. Questions can be sent to **[CONTACT EMAIL OR POSTAL ADDRESS]**.
+The operator may update these terms. Material changes should be reflected at **https://askaechora.vercel.app/terms.html**. Questions can be sent to **sandi_bros1234@kyun.lol**.

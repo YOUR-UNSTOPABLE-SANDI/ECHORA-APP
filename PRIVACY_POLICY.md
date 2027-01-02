@@ -6,7 +6,7 @@
 
 **Operator:** [LEGAL NAME OR ORGANIZATION]
 
-**Privacy contact:** [PRIVACY CONTACT EMAIL OR POSTAL ADDRESS]
+**Privacy contact:** sandi_bros1234@kyun.lol
 
 ## What Echora does
 
@@ -15,11 +15,12 @@ Echora lets visitors leave a thought, discover and respond to other thoughts, an
 ## Information processed
 
 - **Thoughts and replies:** Text you submit and its creation time are stored in the Echora database. Thoughts may be shown to other visitors through randomized discovery. Replies are returned by the retrieval feature when a valid access code is supplied.
-- **Access code:** When you leave a thought, Echora generates a random code and shows it to you once. The database stores a hash, not the original code. The code is a bearer secret: anyone who obtains it may retrieve that thought and its replies. Keep it private. The current website has no self-service deletion feature.
+- **Access code:** When you leave a thought, Echora generates a random code and shows it to you once. The database stores a hash, not the original code. The code is a bearer secret: anyone who obtains it may retrieve that thought and its replies. Keep it private. Visitors do not have a self-service deletion feature; an operator-only moderator dashboard can delete content.
 - **Visitor token:** The browser creates a random token and keeps it in local storage to support rate limits and prevent responding to your own thought. The server stores hashes of tokens, not the raw token. This token is pseudonymous; it does not verify who you are. Clearing browser storage creates a new token and does not delete thoughts or replies already stored.
 - **Preferences:** The browser stores your selected language and theme in local storage.
 - **Abuse-prevention data:** The API keeps hashed action keys and rate-limit counters for fixed windows. Expired counters are cleaned during API requests and by an optional scheduled cleanup if enabled.
-- **Verification data:** If repeated posting or replying triggers Cloudflare Turnstile, your browser loads its verification service and sends the verification response to the Echora API. Cloudflare may process technical information as part of that service.
+- **Verification data:** If repeated posting or replying triggers Cloudflare Turnstile, or during moderator sign-in, your browser loads its verification service and sends the verification response to the Echora API. Cloudflare may process technical information as part of that service.
+- **Moderator authentication data:** Moderator sign-in uses an email address, a password verified server-side against a PBKDF2 hash, and a one-time code sent through the configured email provider. The API stores only a keyed hash of the one-time code and a hash of the session token. The moderator dashboard permits deletion of thoughts, replies, and reviews; it is not a public reporting or support queue.
 - **Service and analytics data:** The site is hosted on Vercel, uses Supabase for its API and database, and includes Vercel Analytics. These providers may process technical request or usage information under their own configurations and terms. Their exact retention periods, processing locations, and logging settings are not specified by this repository and must be confirmed by the operator before publication.
 
 Cloudflare uses client IP addresses to limit API requests at the entry point. Echora does not store raw client IP addresses in its application database. This does **not** mean hosting, database, analytics, verification, or network providers never process IP addresses or other technical metadata.
@@ -36,14 +37,14 @@ Do not include passwords, contact details, precise location, financial or identi
 
 ## Retention and deletion
 
-The current application has no user-facing deletion or editing feature and no configured automatic deletion period for thoughts or replies. They may remain in the database until the operator deletes them. Rate-limit counters have separate, short-lived expiry windows. Provider logs, backups, and analytics retention are controlled by provider configuration and are not established in this repository. To request review of doxxing or harmful content, use the published [Security contact](https://askaechora.vercel.app/.well-known/security.txt). Do not include a private access code in an ordinary message.
+The current application has no user-facing deletion or editing feature and no configured automatic deletion period for thoughts or replies. They may remain in the database until the operator deletes them through the moderator dashboard. Rate-limit counters have separate, short-lived expiry windows. Provider logs, backups, and analytics retention are controlled by provider configuration and are not established in this repository. To request review of doxxing or harmful content, email sandi_bros1234@kyun.lol. Do not include a private access code in an ordinary message.
 
 To ask about a privacy request, use the published [Security contact](https://askaechora.vercel.app/.well-known/security.txt) until a separate privacy contact is published. The operator must define a reasonable verification and response process before launch. The visitor token is not an account identifier, so Echora may not be able to reliably locate all information associated with a person.
 
 ## Children
 
-The website has no age-verification feature. It is not designed for children below **[SET MINIMUM AGE AFTER LEGAL REVIEW]**. If you believe a child has submitted personal information, contact **[PRIVACY CONTACT EMAIL]**.
+The website has no age-verification feature. It is not designed for children below **[SET MINIMUM AGE AFTER LEGAL REVIEW]**. If you believe a child has submitted personal information, contact sandi_bros1234@kyun.lol.
 
 ## Changes and contact
 
-The operator may update this policy. The publication location for the current version is **https://askaechora.vercel.app/privacy.html**. For privacy questions or requests, contact **[PRIVACY CONTACT EMAIL OR POSTAL ADDRESS]**.
+The operator may update this policy. The publication location for the current version is **https://askaechora.vercel.app/privacy.html**. For privacy questions or requests, contact sandi_bros1234@kyun.lol.

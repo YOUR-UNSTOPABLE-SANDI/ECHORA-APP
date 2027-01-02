@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="theme-color" content="#1b0b14">
+    <title>Moderation — Ask A Echora</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/moderator.css">
+    <script src="/config.js"></script>
+    <script src="/moderator.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#moderation-content">Skip to moderation content</a>
+    <header class="moderator-header">
+      <a class="moderator-brand" href="/" aria-label="Ask A Echora home">ASK A ECHORA<span>.</span></a>
+      <div class="moderator-header-actions">
+        <p id="moderator-session-countdown" class="moderator-session-countdown">Session ends after 30 minutes idle</p>
+        <button id="moderator-signout" class="moderator-secondary-button" type="button">Sign out</button>
+      </div>
+    </header>
+    <main id="moderation-content" class="moderator-dashboard">
+      <section class="moderator-dashboard-heading">
+        <div>
+          <p class="moderator-eyebrow">Private workspace</p>
+          <h1>Moderation</h1>
+          <p>Review published content and remove individual thoughts, replies, or reviews.</p>
+        </div>
+        <button id="moderator-refresh" class="moderator-secondary-button" type="button">Refresh</button>
+      </section>
+
+      <section class="moderator-counts" aria-label="Content totals">
+        <article class="moderator-count-card"><span>Thoughts</span><strong id="thought-count">—</strong></article>
+        <article class="moderator-count-card"><span>Replies</span><strong id="response-count">—</strong></article>
+        <article class="moderator-count-card"><span>Reviews</span><strong id="review-count">—</strong></article>
+      </section>
+
+      <section class="moderator-content-panel" aria-label="Content moderation">
+        <div class="moderator-tabs" role="tablist" aria-label="Content type">
+          <button class="moderator-tab" type="button" role="tab" id="tab-thoughts" aria-selected="true" aria-controls="moderator-items" data-kind="thoughts">Thoughts</button>
+          <button class="moderator-tab" type="button" role="tab" id="tab-responses" aria-selected="false" aria-controls="moderator-items" data-kind="responses">Replies</button>
+          <button class="moderator-tab" type="button" role="tab" id="tab-reviews" aria-selected="false" aria-controls="moderator-items" data-kind="reviews">Reviews</button>
+        </div>
+        <p id="moderator-feedback" class="moderator-feedback" role="status" aria-live="polite"></p>
+        <div id="moderator-items" class="moderator-items" role="tabpanel" aria-labelledby="tab-thoughts"></div>
+        <nav class="moderator-pagination" aria-label="Content pages">
+          <button id="moderator-previous" class="moderator-secondary-button" type="button" disabled>Previous</button>
+          <span id="moderator-page-label">Page 1</span>
+          <button id="moderator-next" class="moderator-secondary-button" type="button" disabled>Next</button>
+        </nav>
+      </section>
+      <p class="moderator-warning">Deleting a thought also permanently deletes its replies. Deletions cannot be undone.</p>
+    </main>
+  </body>
+</html>
